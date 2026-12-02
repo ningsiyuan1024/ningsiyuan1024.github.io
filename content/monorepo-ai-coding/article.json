@@ -1,0 +1,17 @@
+{
+  "slug": "monorepo-ai-coding",
+  "title": "Monorepo完全指南：AI coding下代码仓库的最佳实践",
+  "published_at": "2026-12-02",
+  "source_url": "https://ningsiyuan1024.github.io/articles/monorepo-ai-coding/",
+  "platform": "个人博客",
+  "status": "blog_original",
+  "cover": null,
+  "source_html_sha256": "0cc74e34bc09ba3ba9c75c6671941fb61e86b264967264f1c808333f60e84898",
+  "body_sha256": "0cc74e34bc09ba3ba9c75c6671941fb61e86b264967264f1c808333f60e84898",
+  "text_preserved": true,
+  "asset_count": 0,
+  "warnings": [],
+  "categories": [
+    "AI工程"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "slug": "production-agent-runtime",
+  "title": "生产级 Agent 背后的 Agent Runtime",
+  "published_at": "2026-12-02",
+  "source_url": "https://ningsiyuan1024.github.io/articles/production-agent-runtime/",
+  "platform": "个人博客",
+  "status": "blog_original",
+  "cover": null,
+  "source_html_sha256": "469edba6f39c41322b0e95e416c6132d4ed596ab5c730eaddb878d536aaf4b5a",
+  "body_sha256": "469edba6f39c41322b0e95e416c6132d4ed596ab5c730eaddb878d536aaf4b5a",
+  "text_preserved": true,
+  "asset_count": 11,
+  "warnings": [],
+  "categories": [
+    "AI工程"
+  ]
+}
