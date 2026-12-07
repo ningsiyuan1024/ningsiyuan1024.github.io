@@ -1,0 +1,15 @@
+{
+  "slug": "agent-runtime-mcp-plugin-skill",
+  "title": "技术报告：AI Agent 生态中 MCP、Plugin 与 Skill 的运行时机制架构分析",
+  "published_at": "2026-12-07",
+  "source_url": "https://ningsiyuan1024.github.io/articles/agent-runtime-mcp-plugin-skill/",
+  "platform": "个人博客",
+  "status": "blog_original",
+  "cover": null,
+  "body_sha256": "2f6c991f426d65eb53afd138d4ca9bde344f6c06c609dbb8e694e54cd3c67c24",
+  "text_preserved": true,
+  "asset_count": 0,
+  "categories": [
+    "技术文章"
+  ]
+}
