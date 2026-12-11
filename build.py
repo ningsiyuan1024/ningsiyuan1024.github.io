@@ -51,18 +51,18 @@ def shell(title, body, path='/', description=None, article=None):
     return f'''<!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(title)} · Sylan</title><meta name="description" content="{E(description, quote=True)}">
-<meta name="theme-color" content="#f5f1e8"><link rel="icon" href="/assets/avatar.png">
+<meta name="theme-color" content="#faf8f1"><link rel="icon" href="/assets/avatar.png">
 <link rel="canonical" href="{BASE}{path}"><link rel="alternate" type="application/rss+xml" title="Sylan" href="/feed.xml">
 {text_alternate}<meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:type" content="{'article' if article else 'website'}"><meta property="og:title" content="{E(title, quote=True)}">
 <meta property="og:description" content="{E(description, quote=True)}"><meta property="og:url" content="{BASE}{path}">
-<meta property="og:image" content="{social_image}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{E(title, quote=True)}"><meta name="twitter:description" content="{E(description, quote=True)}"><meta name="twitter:image" content="{social_image}"><link rel="stylesheet" href="/assets/style.css">
+<meta property="og:image" content="{social_image}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{E(title, quote=True)}"><meta name="twitter:description" content="{E(description, quote=True)}"><meta name="twitter:image" content="{social_image}"><link rel="stylesheet" href="/assets/style.css?v=lake1">
 <style>.archive-tools{{display:flex;align-items:center;gap:16px}}.archive-tools select{{background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--ink);padding:6px 8px;font:12px inherit}}.topic{{color:var(--accent)}}@media(max-width:700px){{.archive-tools{{gap:5px}}.archive-tools select{{max-width:108px}}}}</style>
-<script type="application/ld+json">{structured_json}</script></head>
-<body><a class="skip" href="#main">跳到正文</a><header class="masthead"><a class="brand" href="/">Sylan<span>.</span></a>
-<nav aria-label="主导航"><a href="/#archive-title">文章</a><a href="{CONFIG['linktree']}">Linktree ↗</a><a href="/feed.xml">RSS</a></nav></header>
+<script type="application/ld+json">{structured_json}</script><script>try {{ if(localStorage.getItem('sylan-night')==='1') document.documentElement.classList.add('night') }} catch {{}}</script></head>
+<body><a class="skip" href="#main">跳到正文</a><header class="masthead"><a class="brand" href="/"><img src="/assets/avatar.png" width="34" height="34" alt="">Sylan<span>.</span></a>
+<nav aria-label="主导航"><a href="/#archive-title">文章</a><a href="/#about">关于</a><a class="links" href="{CONFIG['linktree']}">Linktree ↗</a><a href="/feed.xml">RSS</a><button id="night" aria-label="夜读模式" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 14A9.3 9.3 0 0 1 10 3a9.3 9.3 0 1 0 11 11Z"/><g><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></g></svg></button></nav></header>
 {body}<footer class="footer"><a href="/">Sylan</a><div><a href="https://github.com/ningsiyuan1024">GitHub ↗</a><a href="{CONFIG['linktree']}">各平台主页 ↗</a></div><a href="#top" aria-label="回到顶部">↑</a></footer>
-<script src="/assets/app.js" defer></script></body></html>'''
+<script src="/assets/app.js?v=lake1" defer></script></body></html>'''
 
 def write(path, content):
     dest = OUT / path; dest.parent.mkdir(parents=True, exist_ok=True)
@@ -145,7 +145,7 @@ def build():
         if p.get('cover'):
             cover = f'''<a class="entry-image" href="{p['path']}" tabindex="-1" aria-hidden="true"><img src="{E(p["cover"],quote=True)}" alt="" loading="lazy"></a>'''
         labels = ''.join(f'<span class="topic">{E(c)}</span>' for c in p['categories'])
-        cards.append(f'''<article class="entry" data-categories="{E('|'.join(p['categories']),quote=True)}" data-search="{E(p['title']+' '+p['text'],quote=True)}">{cover}<div class="entry-copy"><h2><a href="{p['path']}">{E(p['title'])}</a></h2><div class="meta"><time datetime="{p['published_at']}">{p['published_at'][:10].replace('-','.')} </time><span>{p['minutes']} 分钟</span>{labels}</div><p>{E(p['description'])}…</p></div></article>''')
+        cards.append(f'''<article class="entry" data-categories="{E('|'.join(p['categories']),quote=True)}" data-search="{E(p['title']+' '+p['text'],quote=True)}">{cover}<div class="entry-copy"><h2><a href="{p['path']}">{E(p['title'])}</a></h2><div class="meta"><time datetime="{p['published_at']}">{p['published_at'][:10].replace('-','.')} </time><span>{p['minutes']} 分钟</span>{labels}</div><p>{E(p['description'].removeprefix('摘要').strip())}…</p></div></article>''')
         original = p['status'] == 'blog_original'
         source_link = '<span>博客首发</span>' if original else f'<a href="{E(p["source_url"],quote=True)}">原平台：{E(p.get("platform","原平台"))} ↗</a>'
         source_end = '' if original else f'<a href="{E(p["source_url"],quote=True)}">阅读原平台版本 ↗</a>'
@@ -178,14 +178,14 @@ def build():
         details = research_interests if item['title'] == '工作与研究' else ''
         home_sections.append(f'<div><h2>{E(item["title"])}</h2><p>{E(item["text"])}</p>{details}</div>')
     home_directions = ''.join(home_sections)
-    about = f'''<section class="home-about" aria-label="作者介绍"><div class="author-directions">{home_directions}</div><div class="author-contact"><span>微信：{E(author['wechat'])}</span><a href="{CONFIG['linktree']}">各平台与联系 ↗</a></div></section>'''
+    about = f'''<details id="about"><summary>关于 Sylan</summary><section class="home-about" aria-label="作者介绍"><div class="author-directions">{home_directions}</div><div class="author-contact"><span>微信：{E(author['wechat'])}</span><a href="{CONFIG['linktree']}">各平台与联系 ↗</a></div></section></details>'''
     featured = ''
     if featured_slug := CONFIG.get('featured_article'):
         post = next((p for p in posts if p['slug'] == featured_slug), None)
         if not post: raise ValueError(f'Unknown featured article: {featured_slug}')
         featured = f'''<section class="home-featured" aria-labelledby="featured-title"><p class="eyebrow">精选作品 · 源码对比</p><h2 id="featured-title"><a href="{post['path']}">{E(post['title'])} <span aria-hidden="true">↗</span></a></h2></section>'''
     topic_options = ''.join(f'<option value="{E(c,quote=True)}">{E(c)}</option>' for c in categories)
-    body = f'''<main id="main"><section class="intro" id="top"><div><p class="eyebrow">Sylan 的个人博客</p><h1>AI、Agent 与创造<span>。</span></h1><p class="intro-bio">{E(author['intro'])}我目前关注<a href="#research-interests">下一代 Agent 范式</a>的技术实现和产品化表达。</p></div><img class="portrait" src="/assets/avatar.png" alt="Sylan 的黑猫头像" width="152" height="152"></section>{about}{featured}<section class="archive" aria-labelledby="archive-title"><div class="archive-head"><h2 id="archive-title">文章 <span>{len(posts):02d}</span></h2><div class="archive-tools"><label><span class="sr-only">按主题筛选</span><select id="category"><option value="">全部主题</option>{topic_options}</select></label><label class="search"><span class="sr-only">搜索文章</span><input id="search" type="search" placeholder="搜索文章" autocomplete="off"><span aria-hidden="true">⌕</span></label></div></div><div id="articles">{''.join(cards)}</div><p id="no-results" hidden role="status">没有找到相关文章。</p></section></main>'''
+    body = f'''<main id="main" class="journal"><section class="intro" id="top"><div><p class="eyebrow">SYLAN’S JOURNAL</p><h1>AI、Agent 与创造<span>。</span></h1><p class="intro-bio">{E(author['intro'])}<br>我目前关注<a href="#research-interests">下一代 Agent 范式</a>的技术实现和产品化表达。</p><a class="more" href="#about">关于我 <span>↗</span></a></div></section>{about}{featured}<section class="archive" aria-labelledby="archive-title"><div class="archive-head"><h2 id="archive-title">文章归档 <span>{len(posts):02d}</span></h2><div class="archive-tools"><label><span class="sr-only">按主题筛选</span><select id="category"><option value="">全部主题</option>{topic_options}</select></label><label class="search"><span class="sr-only">搜索文章</span><input id="search" type="search" placeholder="搜索文章" autocomplete="off"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></label></div></div><div id="articles">{''.join(cards)}</div><p id="no-results" hidden role="status">没有找到相关文章。</p></section></main>'''
     write('index.html',shell('个人博客',body))
     def listing_source(post):
         return '博客首发' if post['status']=='blog_original' else '原平台 '+post['source_url']
