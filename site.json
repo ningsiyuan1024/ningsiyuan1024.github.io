@@ -2,7 +2,7 @@
   "name": "Sylan",
   "url": "https://ningsiyuan1024.github.io",
   "linktree": "https://ningsiyuan1024.github.io/sylan-linktree/",
-  "description": "AI、Agent 与创造。",
+  "description": "在这里记录我对技术、商业、艺术与日常生活的观察。",
   "language": "zh-CN",
   "author_footer": {
     "intro": "我是 Sylan，物理系本硕。",
@@ -21,5 +21,47 @@
       }
     ],
     "wechat": "NINGSiyuan1024"
-  }
+  },
+  "collections": [
+    {
+      "id": "tech",
+      "name": "技术",
+      "articles": [
+        "agent-runtime-mcp-plugin-skill",
+        "production-agent-runtime",
+        "ai-infra-learning-route",
+        "pi-agent-beginners-notes"
+      ]
+    },
+    {
+      "id": "business",
+      "name": "商业",
+      "articles": [
+        "wechat-2247490548-1",
+        "wechat-2247486414-1",
+        "wechat-2247486381-1",
+        "wechat-2247484810-1"
+      ]
+    },
+    {
+      "id": "art",
+      "name": "艺术",
+      "articles": [
+        "eros-and-musical-aesthetics",
+        "wechat-2247490508-1",
+        "wechat-2247489724-1",
+        "wechat-2247488428-1"
+      ]
+    },
+    {
+      "id": "life",
+      "name": "日常生活",
+      "articles": [
+        "wechat-2247491227-1",
+        "wechat-2247486396-1",
+        "wechat-2247484798-1",
+        "wechat-2247484002-1"
+      ]
+    }
+  ]
 }
