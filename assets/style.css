@@ -57,6 +57,7 @@ nav a {padding:6px 0}
 .about-head h2 {font:600 26px var(--serif)}
 .about-head p {font-size:15px;color:var(--muted);margin-top:6px}
 .about-head a {font-size:25px;margin-left:auto}
+.home-about .author-directions,.home-about .author-directions>div {display:block}
 .home-about .author-directions>div {border-top:1px solid var(--line);padding-block:25px}
 .home-about h2,.home-featured h2 {font:600 22px var(--serif)}
 .home-about p {margin:12px 0 0;line-height:1.85}
