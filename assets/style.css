@@ -102,3 +102,37 @@ main, .article-page, .masthead, .footer { width: min(100%, calc(42rem + 40px)); 
   block-size: 1px;
   visibility: hidden;
 }
+
+/* Project index and case notes */
+main .intro{padding:52px 0 40px}
+.intro .intro-bio{max-width:38em;margin:15px 0;line-height:1.8}
+.profile,.sources a{color:var(--accent);font-size:14px;border-bottom:1px solid}
+.works{margin-bottom:54px;border-top:1px solid}
+.works h2{font-size:20px;margin:20px 0}
+.works ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 44px}
+.works li{border-top:1px solid var(--line)}
+.works a{display:block;padding:22px 24px 24px 0;position:relative;height:100%}
+.works small,.study .eyebrow{color:var(--accent);font:12px monospace;letter-spacing:.04em}
+.works strong,.study h1{font:normal clamp(25px,3vw,34px)/1.18 Georgia,serif;letter-spacing:-.03em;display:block;margin:12px 0}
+.works b{position:absolute;right:2px;top:20px;font-weight:400}
+.works span{font-size:15px;line-height:1.8}
+.study{max-width:780px;padding-block:44px 80px;line-height:1.95;overflow-wrap:anywhere}
+.study .eyebrow{margin:54px 0 18px}
+.study h1{font-size:clamp(36px,6vw,62px)}
+.study h2{font-size:21px;margin:38px 0 10px}
+.study .dek{font-size:19px}
+.sources{display:flex;gap:24px;border-bottom:1px solid var(--line);padding-bottom:28px}
+.evidence{padding:20px 24px;background:#ece8dc;border-left:2px solid var(--accent)}
+.evidence dt{color:var(--accent);font-weight:600}
+.evidence dd{margin:0}
+.evidence dd+dt{margin-top:14px}
+.study .back:last-child{display:inline-block;margin-top:32px}
+@media(max-width:720px){
+  .masthead nav{gap:12px;font-size:12px}
+  main .intro{padding:34px 0 26px;position:relative}
+  .intro .portrait{position:absolute;right:0;top:30px;width:68px;height:68px;margin:0}
+  .intro .eyebrow{font-size:10px;margin-bottom:10px}
+  .works ol{grid-template-columns:1fr}
+  .works a{padding-block:16px}
+  .study{padding-block:24px 50px}
+}

@@ -3,6 +3,7 @@ from pathlib import Path
 from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
 from xml.etree import ElementTree as ET
+from projects import PROJECTS
 import hashlib
 import json
 
@@ -36,7 +37,10 @@ def verify():
             checked+=1
     rss=ET.parse(OUT/'feed.xml'); sitemap=ET.parse(OUT/'sitemap.xml')
     assert len(rss.findall('./channel/item'))==len(articles)
-    assert len(sitemap.getroot())==len(articles)+1
+    assert len(sitemap.getroot())==len(articles)+1+len(PROJECTS)
+    for slug in PROJECTS:
+        for ext in ('html', 'txt'):
+            assert (OUT/'projects'/slug/f'index.{ext}').is_file()
     print(json.dumps({'articles_verified':len(articles),'local_links_verified':checked,'rss':'passed','sitemap':'passed'}))
 
 if __name__=='__main__': verify()
