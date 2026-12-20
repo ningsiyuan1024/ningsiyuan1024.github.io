@@ -86,6 +86,23 @@ def sections(html):
     return '<details class="toc"><summary>章节目录</summary><ol>'+''.join(headings)+'</ol></details>', html
 
 
+def editorial_body(slug, html):
+    # Keep the verified X snapshot intact. Apply the excerpt to every rendered format.
+    if slug != 'x-2123056607504498741':
+        return html
+    body, marker, footer = html.partition('<h2>关于我</h2>')
+    credit = '<p>技术案例来源：'
+    if not marker or footer.count(credit) != 1:
+        raise ValueError('Review the updated X footer before publishing')
+    source = credit + footer.split(credit)[1]
+    def figure(match):
+        label = match[1] or '查看原文配图'
+        url = match[2]
+        return f'<p><a href="{url}">{E(label)} ↗</a></p>'
+    body = re.sub(r'<p>(?:!\[([^]]+)\]\()?<a href="(https://h5cdn\.dewu\.com/[^"]+\.png)">\2</a>\)?</p>', figure, body)
+    return source + body
+
+
 def build():
     # Only remove generated output inside this project.
     if OUT.resolve().parent != ROOT.resolve(): raise ValueError('Unsafe output directory')
@@ -101,6 +118,7 @@ def build():
         if p.get('status') not in {'published_verified', 'blog_original'}: raise ValueError(f'Unverified content: {path}')
         if not re.fullmatch(r'[a-z0-9][a-z0-9-]*', p['slug']): raise ValueError('Invalid slug')
         p['html'] = (path.parent / 'body.html').read_text(encoding='utf-8')
+        p['html'] = editorial_body(slug, p['html'])
         p['text'] = plain(p['html'])
         if not p['text'] and '<img' not in p['html']: raise ValueError('Empty article')
         # Text-note platforms sometimes put the whole note into the title field.
