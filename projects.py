@@ -7,7 +7,7 @@ PROJECTS = {
         'Agent Runtime', 'Learn Agent Loops', '复现 Pi 的执行循环，追踪一次多出来的模型请求。',
         'learn-agent-loops',
         [('同一个任务，两种执行轨迹', '我用 Python 和 TypeScript 复现 Pi 的循环，把原版固定在提交 6e2222a。先让三者读取 hello.txt。第一次请求触发 read，工具返回 hello from fixture，第二次请求带上这段结果。这个用例里，三者在已记录的字段上吻合。'),
-         ('追加消息时，差异出现了', '在 followup_all_mode 用例里，初始任务是 task，队列中还有 follow-1 和 follow-2。下表只列每次请求携带的用户消息。'),
+         ('追加消息时，差异出现了', '在 followup_all_mode 用例里，初始任务是 task，队列中还有 follow-1 和 follow-2。下方按请求顺序列出每次携带的用户消息。'),
          ('下一步验证', '我会先检查一轮结束时从队列取出了几条消息，再对比下一次请求组装前的消息列表。只检查最终答案会漏掉这次额外调用。当前报告还记录了工具参数截断时的差异，完整的一致性验收尚未通过。')],
         [('原版 Pi · 2 次', 'task → task + follow-1 + follow-2'),
          ('两份复现 · 3 次', 'task → task + follow-1 → task + follow-1 + follow-2')],
@@ -35,7 +35,7 @@ PROJECTS = {
         'ai-talent-demo',
         [('从一句话开始追问', '「朋友办活动，总来找我帮忙。」在团队做 AI 生涯咨询产品时，我负责产品设计和 AI 应用开发。我会沿着这件事继续追问，用户具体做了哪些决定，现场出了什么状况，朋友后来怎么评价。报告里的每个判断都应该让人想起一段经历。'),
          ('把判断变成一次试算', '在后续的公开 Demo 里，我用阿禾筹办一场 30 人分享会的例子，演示同一份经验如何形成两种交付。'),
-         ('产品与样例的边界', '我参与了原团队从访谈原型到小程序和 App 上线的过程。公开 Demo 演示的是报告之后的新流程，里面的报价均为示例试算。')],
+         ('产品与样例的边界', '我参与了原团队从访谈原型到小程序和 App 上线的过程。公开 Demo 用本地规则匹配人物，示例和个人草稿分开保存。改一条回答，可以检查「组织」对应的访谈原话和人物匹配是否同步变化。报价按 12 小时、每小时 150 元试算，共 1,800 元。把预算改成 1,200 元，最多覆盖 8 小时。')],
         [('按服务报价', '把筹备、协调和现场执行拆成工时，给出一场活动的报价。'),
          ('按产品交付', '将重复使用的筹备表格整理成模板，供组织者自行使用。')],
         ('试用分享会案例', 'https://talent2product.asymmetry1024.chatgpt.site/apps/talent-reader/index.html?example=event')),
@@ -52,14 +52,17 @@ def render_projects(write, shell, plain):
                     f'<span>{summary}</span><b aria-hidden="true">↗</b></a></li>')
         blocks = []
         for i, (heading, text) in enumerate(paragraphs):
-            blocks.append(f'<h2>{heading}</h2><p>{text}</p>')
+            blocks.append(f'<h2 id="part-{i+1}">{heading}</h2><p>{text}</p>')
             if i == 1:
                 pairs = ''.join(f'<dt>{key}</dt><dd>{value}</dd>' for key, value in evidence)
                 blocks.append(f'<dl class="evidence">{pairs}</dl>')
         links = f'<div class="sources"><a href="{escape(link[1])}">{link[0]} ↗</a><a href="{GITHUB}{repo}">GitHub ↗</a></div>'
+        reading = {'pi-loop': ('pi-agent-beginners-notes','Pi 的会话与工具调用'),
+                   'pi-bridge': ('agent-runtime-mcp-plugin-skill','MCP、Plugin 与 Skill 的运行时机制')}.get(slug)
+        more = f'<p><a class="profile" href="/articles/{reading[0]}/">延伸阅读 · {reading[1]} →</a></p>' if reading else ''
         body = f"""<main id="main" class="study"><a class="back" href="/#projects">← 项目目录</a>
-        <p class="eyebrow">{label}</p><h1>{title}</h1><p class="dek">{summary}</p>
-        {links}{''.join(blocks)}<a class="back" href="/#projects">← 全部项目</a></main>"""
+        <p class="eyebrow">Sylan · {label}</p><h1>{title}</h1><p class="dek">{summary}</p>
+        {links}{''.join(blocks)}{more}<a class="back" href="/#projects">← 全部项目</a></main>"""
         write(path.strip('/')+'/index.html', shell(title, body, path, summary))
-        write(path.strip('/')+'/index.txt', '\n\n'.join([title, summary, *map(plain, blocks), link[1], GITHUB+repo]))
+        write(path.strip('/')+'/index.txt', '\n\n'.join([title, "Sylan", summary, *map(plain, blocks), link[1], GITHUB+repo]))
     return '<section class="works" id="projects"><h2>精选项目</h2><ol>'+''.join(rows)+'</ol></section>'

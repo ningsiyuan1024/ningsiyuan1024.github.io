@@ -5,6 +5,7 @@ from urllib.parse import urlsplit, unquote
 from xml.etree import ElementTree as ET
 from projects import PROJECTS
 import hashlib
+import re
 import json
 
 ROOT=Path(__file__).resolve().parent
@@ -16,7 +17,25 @@ class Links(HTMLParser):
             if k in ('href','src') and v: self.links.append(v)
 
 def verify():
-    articles=list((ROOT/'content').glob('*/article.json'))
+    config=json.loads((ROOT/'site.json').read_text())
+    base=config['url'].rstrip('/')
+    articles=[ROOT/'content'/slug/'article.json' for slug in config['articles']]
+    expected={base+'/articles/'+slug+'/' for slug in config['articles']}
+    pages=expected | {base+'/projects/'+slug+'/' for slug in PROJECTS} | {base+'/'}
+    assert {base+'/'+str(f.parent.relative_to(OUT))+'/' for f in (OUT/'articles').rglob('index.html')}==expected
+    for url in pages:
+        folder=OUT/url[len(base)+1:]
+        html=(folder/'index.html').read_text()
+        assert f'<link rel="canonical" href="{url}">' in html
+        data=json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>',html).group(1))
+        assert data['url'].rstrip('/')==url.rstrip('/') and data['author']['name']=='Sylan'
+        assert html.count('<h1>')==1 and (folder/'index.txt').stat().st_size>0
+        for anchor in re.findall(r'href="#([^"]+)"',html):
+            assert f'id="{anchor}"' in html, (url,anchor)
+        if url!=base+'/': assert url in (OUT/'llms.txt').read_text()
+    for f in OUT.rglob('*'):
+        if f.suffix in ('.html','.xml','.txt'):
+            assert not re.search('粉丝增长|加我微信|扫码入群|阅读人数|各平台主页|Linktree|订阅用户',f.read_text()), f
     if not articles: raise ValueError('Cannot deploy an empty blog')
     for file in articles:
         p=json.loads(file.read_text(encoding='utf-8')); raw=(file.parent/'body.html').read_text(encoding='utf-8').encode('utf-8')
@@ -36,6 +55,8 @@ def verify():
             assert target.is_file(), f'Broken link in {file}: {link}'
             checked+=1
     rss=ET.parse(OUT/'feed.xml'); sitemap=ET.parse(OUT/'sitemap.xml')
+    assert {node.text for node in rss.findall('./channel/item/link')}==expected
+    assert {node.text for node in sitemap.findall('.//{*}loc')}==pages
     assert len(rss.findall('./channel/item'))==len(articles)
     assert len(sitemap.getroot())==len(articles)+1+len(PROJECTS)
     for slug in PROJECTS:

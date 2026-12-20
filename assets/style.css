@@ -136,3 +136,12 @@ main .intro{padding:52px 0 40px}
   .works a{padding-block:16px}
   .study{padding-block:24px 50px}
 }
+.lead,.home-about p{line-height:1.9;max-width:44em}
+.toc{margin:24px 0 36px;border-block:1px solid var(--line);padding:15px 0;font-size:15px;line-height:1.9}
+.toc summary{cursor:pointer;color:var(--accent)}
+.toc ol{list-style:none;padding-left:12px}
+.prose :target,.study :target{scroll-margin-top:24px;color:var(--accent)}
+.prose,.study,.intro{overflow-wrap:anywhere}
+.prose pre{overflow:auto}
+.prose table{display:block;overflow-x:auto}
+@media(max-width:390px){.intro .portrait{width:54px;height:54px}.intro .eyebrow{letter-spacing:0}.works strong{font-size:23px}}

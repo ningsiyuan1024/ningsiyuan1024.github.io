@@ -13,7 +13,6 @@ from projects import PROJECTS, render_projects
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / 'dist'
 CONFIG = json.loads((ROOT / 'site.json').read_text(encoding='utf-8'))
-METRICS = json.loads((ROOT / 'platform-metrics.json').read_text(encoding='utf-8'))
 BASE = CONFIG['url'].rstrip('/')
 E = escape
 
@@ -37,17 +36,22 @@ class ReadableText(Text):
 
 def shell(title, body, path='/', description=None, article=None):
     description = description or CONFIG['description']
-    person = {'@type':'Person','@id':BASE+'/#author','name':'Sylan','url':BASE+'/', 'sameAs':['https://x.com/syunnng2','https://github.com/ningsiyuan1024',CONFIG['linktree']]}
+    person = {'@type':'Person','@id':BASE+'/#author','name':'Sylan','url':BASE+'/', 'sameAs':['https://github.com/ningsiyuan1024']}
     structured = {'@context':'https://schema.org', '@type':'Blog', '@id':BASE+'/#blog', 'name':'Sylan', 'url':BASE,'inLanguage':'zh-CN','author':person}
     if article:
         original = article['status'] == 'blog_original'
-        citations = list(dict.fromkeys([article['source_url']]+article.get('alternate_sources',[])+METRICS.get('additional_sources',{}).get(article['slug'],[])))
-        structured.update({'@type':'BlogPosting','@id':BASE+path+'#article','url':BASE+path, 'headline':article['title'], 'description':description,'datePublished':article['published_at'], 'mainEntityOfPage':BASE+path, 'isBasedOn':article['source_url'],'citation':citations,'isPartOf':{'@id':BASE+'/#blog'},'image':BASE+(article.get('cover') or '/assets/avatar.png')})
+        citations = [article['source_url']]
+        structured.update({'@type':'BlogPosting','@id':BASE+path+'#article','url':BASE+path, 'name':title, 'headline':article['title'], 'description':description,'datePublished':article['published_at'], 'mainEntityOfPage':BASE+path, 'isBasedOn':article['source_url'],'citation':citations,'isPartOf':{'@id':BASE+'/#blog'},'image':BASE+(article.get('cover') or '/assets/avatar.png')})
         if original:
             structured.pop('isBasedOn', None)
             structured.pop('citation', None)
     if path.startswith('/projects/'):
-        structured.update({'@type':'WebPage', '@id':BASE+path, 'url':BASE+path, 'name':title})
+        project = PROJECTS[path.strip('/').split('/')[-1]]
+        structured.update({'@type':'WebPage', '@id':BASE+path, 'url':BASE+path, 'name':title,
+                           'description':description, 'citation':project[-1][1],
+                           'about':{'@type':'SoftwareSourceCode' if project[3]!='agentic-engineering' else 'CreativeWork',
+                                    'name':project[1], 'url':'https://github.com/ningsiyuan1024/'+project[3]}})
+    robots = 'noindex,follow' if path == '/404.html' else 'index,follow,max-image-preview:large'
     structured_json = json.dumps(structured,ensure_ascii=False).replace('<','\\u003c')
     social_image = BASE + (article.get('cover') or '/assets/avatar.png') if article else BASE + '/assets/avatar.png'
     text_alternate = f'<link rel="alternate" type="text/plain" href="{path}index.txt">' if path.endswith('/') else ''
@@ -56,61 +60,31 @@ def shell(title, body, path='/', description=None, article=None):
 <title>{E(title)} · Sylan</title><meta name="description" content="{E(description, quote=True)}">
 <meta name="theme-color" content="#f5f1e8"><link rel="icon" href="/assets/avatar.png">
 <link rel="canonical" href="{BASE}{path}"><link rel="alternate" type="application/rss+xml" title="Sylan" href="/feed.xml">
-{text_alternate}<meta name="robots" content="index,follow,max-image-preview:large">
+{text_alternate}<meta name="robots" content="{robots}">
 <meta property="og:type" content="{'article' if article else 'website'}"><meta property="og:title" content="{E(title, quote=True)}">
 <meta property="og:description" content="{E(description, quote=True)}"><meta property="og:url" content="{BASE}{path}">
 <meta property="og:image" content="{social_image}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{E(title, quote=True)}"><meta name="twitter:description" content="{E(description, quote=True)}"><meta name="twitter:image" content="{social_image}"><link rel="stylesheet" href="/assets/style.css">
 <style>.archive-tools{{display:flex;align-items:center;gap:16px}}.archive-tools select{{background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--ink);padding:6px 8px;font:12px inherit}}.topic{{color:var(--accent)}}@media(max-width:700px){{.archive-tools{{gap:5px}}.archive-tools select{{max-width:108px}}}}</style>
 <script type="application/ld+json">{structured_json}</script></head>
 <body><a class="skip" href="#main">跳到正文</a><header class="masthead"><a class="brand" href="/">Sylan<span>.</span></a>
-<nav aria-label="主导航"><a href="/#projects">项目</a><a href="/#archive-title">文章</a><a href="{CONFIG['linktree']}">Linktree ↗</a><a href="/feed.xml">RSS</a></nav></header>
-{body}<footer class="footer"><a href="/">Sylan</a><div><a href="https://github.com/ningsiyuan1024">GitHub ↗</a><a href="{CONFIG['linktree']}">各平台主页 ↗</a></div><a href="#top" aria-label="回到顶部">↑</a></footer>
+<nav aria-label="主导航"><a href="/#projects">项目</a><a href="/#archive-title">文章</a><a href="https://github.com/ningsiyuan1024">GitHub ↗</a><a href="/feed.xml">RSS</a></nav></header>
+{body}<footer class="footer"><a href="/">Sylan</a><div><a href="https://github.com/ningsiyuan1024">GitHub ↗</a></div><a href="#main" aria-label="回到顶部">↑</a></footer>
 <script src="/assets/app.js" defer></script></body></html>'''
 
 def write(path, content):
     dest = OUT / path; dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(content, encoding='utf-8')
 
-def article_extras(post):
-    urls = list(dict.fromkeys([post['source_url']] + post.get('alternate_sources',[]) +
-                            METRICS.get('additional_sources',{}).get(post['slug'],[])))
-    rows = []
-    for url in ([] if post['status'] == 'blog_original' else urls):
-        entry = METRICS['sources'].get(url,{})
-        platform = entry.get('platform') or ('微信公众号' if 'mp.weixin.qq.com/' in url else
-                    'X' if 'x.com/' in url else '知乎' if 'zhihu.com/' in url else
-                    'B站' if 'bilibili.com/' in url else '今日头条' if 'toutiao.com/' in url else '原平台')
-        values = []
-        for metric in entry.get('metrics',[]):
-            # Preserve native names and displayed counts, including genuine zeroes.
-            if metric.get('display') is not None:
-                values.append(f'<span>{E(metric["label"])} <b>{E(str(metric["display"]))}</b></span>')
-        timestamp = entry.get('observed_at')
-        if values and not timestamp: raise ValueError('Counters require an observation time: '+url)
-        if values:
-            stamp = datetime.fromisoformat(timestamp).astimezone(timezone(timedelta(hours=8)))
-            updated = f'<time datetime="{E(timestamp,quote=True)}">{stamp:%Y.%m.%d %H:%M} UTC+8</time>'
-        else:
-            values = ['<span class="metrics-unavailable">数据暂未获取</span>']
-            updated = ''
-        rows.append(f'<li><a href="{E(url,quote=True)}">{E(platform)} ↗</a><div>{"".join(values)}</div>{updated}</li>')
-    stats = '<section class="article-metrics" aria-label="本文各平台数据"><ul>'+''.join(rows)+'</ul></section>'
-    author = CONFIG['author_footer']
-    directions = ''.join(f'<div><h3>{E(item["title"])}</h3><p>{E(item["text"])}</p></div>' for item in author['directions'])
-    bio = f'''<aside class="author-note" aria-label="关于 Sylan"><div class="author-note-head"><img src="/assets/avatar.png" width="40" height="40" alt=""><div><h2>Sylan</h2><p>{E(author['intro'])}</p></div></div><div class="author-directions">{directions}</div><div class="author-contact"><span>微信：{E(author['wechat'])}</span><a href="{CONFIG['linktree']}">各平台与联系 ↗</a></div></aside>'''
-    newsletter = '''<section class="email-subscription" id="sylan-email-subscription" aria-labelledby="subscription-title">
-<h2 id="subscription-title">订阅 Sylan 的博客</h2>
-<p>有新文章时，用邮件收到摘要和原文链接。</p>
-<form method="post" action="https://api.follow.it/subscribe" aria-labelledby="subscription-title">
-  <label for="subscription-email">邮箱地址</label>
-  <div class="subscribe-fields">
-    <input id="subscription-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required aria-describedby="subscription-provider">
-    <button type="submit">邮件订阅</button>
-  </div>
-</form>
-<small id="subscription-provider">邮件由 follow.it 发送，可在邮件中退订。</small>
-</section>'''
-    return newsletter + (stats if rows else '') + bio
+def sections(html):
+    headings = []
+    def anchor(match):
+        key = f'section-{len(headings)+1}'
+        headings.append(f'<li><a href="#{key}">{E(plain(match[1]))}</a></li>')
+        return f'<h2 id="{key}">{match[1]}</h2>'
+    html = re.sub(r'<h1>(.*?)</h1>', r'<h2>\1</h2>', html, flags=re.S)
+    html = re.sub(r'<h2>(.*?)</h2>', anchor, html, flags=re.S)
+    return '<details class="toc"><summary>章节目录</summary><ol>'+''.join(headings)+'</ol></details>', html
+
 
 def build():
     # Only remove generated output inside this project.
@@ -119,8 +93,11 @@ def build():
     OUT.mkdir()
     shutil.copytree(ROOT / 'assets', OUT / 'assets')
     posts = []
-    for path in sorted((ROOT / 'content').glob('*/article.json')):
+    for slug, note in CONFIG['articles'].items():
+        if not re.fullmatch(r'[a-z0-9][a-z0-9-]*', slug): raise ValueError(slug)
+        path = ROOT / 'content' / slug / 'article.json'
         p = json.loads(path.read_text(encoding='utf-8'))
+        if p['slug'] != slug: raise ValueError(slug)
         if p.get('status') not in {'published_verified', 'blog_original'}: raise ValueError(f'Unverified content: {path}')
         if not re.fullmatch(r'[a-z0-9][a-z0-9-]*', p['slug']): raise ValueError('Invalid slug')
         p['html'] = (path.parent / 'body.html').read_text(encoding='utf-8')
@@ -131,10 +108,10 @@ def build():
         if len(p['title']) > 100:
             first = next((line.strip() for line in p['title'].splitlines() if line.strip()),p['title'])
             p['title'] = first[:80] + ('…' if len(first)>80 else '')
-        p['description'] = p['text'][:130] or p['title']
+        p['description'] = note['summary']
         p['minutes'] = max(1, round(len(p['text']) / 400))
         p['path'] = '/articles/' + p['slug'] + '/'
-        p['categories'] = p.get('categories', [])
+        p['categories'] = [note['topic']]
         if not isinstance(p['categories'], list) or any(not isinstance(c, str) or not c.strip() for c in p['categories']):
             raise ValueError(f'Invalid categories: {path}')
         posts.append(p)
@@ -148,59 +125,51 @@ def build():
         if p.get('cover'):
             cover = f'''<a class="entry-image" href="{p['path']}" tabindex="-1" aria-hidden="true"><img src="{E(p["cover"],quote=True)}" alt="" loading="lazy"></a>'''
         labels = ''.join(f'<span class="topic">{E(c)}</span>' for c in p['categories'])
-        cards.append(f'''<article class="entry" data-categories="{E('|'.join(p['categories']),quote=True)}" data-search="{E(p['title']+' '+p['text'],quote=True)}">{cover}<div class="entry-copy"><h2><a href="{p['path']}">{E(p['title'])}</a></h2><div class="meta"><time datetime="{p['published_at']}">{p['published_at'][:10].replace('-','.')} </time><span>{p['minutes']} 分钟</span>{labels}</div><p>{E(p['description'])}…</p></div></article>''')
+        cards.append(f'''<article class="entry" data-categories="{E('|'.join(p['categories']),quote=True)}" data-search="{E(p['title']+' '+p['text'],quote=True)}">{cover}<div class="entry-copy"><h2><a href="{p['path']}">{E(p['title'])}</a></h2><div class="meta"><time datetime="{p['published_at']}">{p['published_at'][:10].replace('-','.')} </time><span>{p['minutes']} 分钟</span>{labels}</div><p>{E(p['description'])}</p></div></article>''')
         original = p['status'] == 'blog_original'
         source_link = '<span>博客首发</span>' if original else f'<a href="{E(p["source_url"],quote=True)}">原平台：{E(p.get("platform","原平台"))} ↗</a>'
         source_end = '' if original else f'<a href="{E(p["source_url"],quote=True)}">阅读原平台版本 ↗</a>'
         text_source = '来源：博客首发' if original else f'原平台：{p["source_url"]}'
-        content = f'''<main id="main" class="article-page"><a class="back" href="/#archive-title">← 所有文章</a><header class="article-header" id="top"><div class="meta"><time datetime="{p['published_at']}">{p['published_at'][:10].replace('-','.')}</time><span>{p['minutes']} 分钟</span>{labels}{source_link}</div><h1>{E(p['title'])}</h1><div class="byline"><img src="/assets/avatar.png" width="28" height="28" alt="">Sylan</div></header><div class="prose">{p['html']}</div>{article_extras(p)}<div class="article-end">{source_end}<a href="/#archive-title">返回文章列表 →</a></div></main>'''
+        toc, body_html = sections(p['html'])
+        related = CONFIG['articles'][p['slug']]['project']
+        project_link = f'<a class="profile" href="/projects/{related}/">相关项目 · {PROJECTS[related][1]} →</a>'
+        content = f'''<main id="main" class="article-page"><a class="back" href="/#archive-title">← 所有文章</a><header class="article-header" id="top"><div class="meta"><time datetime="{p['published_at']}">{p['published_at'][:10].replace('-','.')}</time><span>{p['minutes']} 分钟</span>{labels}{source_link}</div><h1>{E(p['title'])}</h1><div class="byline"><img src="/assets/avatar.png" width="28" height="28" alt="">Sylan</div></header><p class="lead">{E(p['description'])}</p>{project_link}{toc}<div class="prose">{body_html}</div><div class="article-end">{source_end}<a href="/#archive-title">返回文章列表 →</a></div></main>'''
         write('articles/'+p['slug']+'/index.html',shell(p['title'],content,p['path'],p['description'],p))
         readable=ReadableText();readable.feed(p['html'])
         text_body=re.sub(r'\n[ \t]*\n(?:[ \t]*\n)+','\n\n',''.join(readable.parts)).strip()
         write('articles/'+p['slug']+'/index.txt',f"{p['title']}\n\n作者：Sylan\n原发表日期：{p['published_at']}\n博客地址：{BASE}{p['path']}\n{text_source}\n\n{text_body}\n")
-    author = CONFIG['author_footer']
-    research_interests = '''<section class="prose" aria-labelledby="research-interests">
-<h2 id="research-interests">我关注的方向</h2>
-<h3>算法方向</h3>
-<ol>
-<li><strong>Harness Self‑Evolution</strong>：研究 Harness 闭环自进化机制，自主迭代工具集、执行架构与多智能体协作范式，适配模型能力与业务场景演进。</li>
-<li><strong>Context Engineering</strong>：探索复杂场景下的上下文组织与编排，在模型窗口和 token efficiency 约束下引导模型聚焦关键信息，提升 Agent 任务表现。</li>
-<li><strong>Multi‑Agent Coordination</strong>：研究大规模分布式智能体协作，构建 Agent 集群化协作能力。</li>
-<li><strong>Long‑term Memory</strong>：研究 Agent 长期记忆、经验内化与自我迭代机制，形成稳定的行为模式与长期决策准则。</li>
-<li><strong>Long‑Horizon</strong>：研究长链路、稀疏反馈任务下的持续决策机制，降低长周期执行中的能力衰减。</li>
-</ol>
-<h3>工程方向</h3>
-<ol>
-<li><strong>Harness Self‑Evolution</strong>：搭建 Agent 自进化 SDK 与平台，实现智能体自主迭代与持续能力升级。</li>
-<li><strong>Context Engineering</strong>：优化 Agent 上下文与提示工程，提升复杂场景下的适配能力与任务表现。</li>
-<li><strong>Evaluation</strong>：建设 Agent 多维度评测体系、数据集与基准，支撑 Agent 效果迭代和自进化。</li>
-</ol>
-</section>'''
-    home_sections = []
-    for item in author['directions']:
-        details = research_interests if item['title'] == '工作与研究' else ''
-        home_sections.append(f'<div><h2>{E(item["title"])}</h2><p>{E(item["text"])}</p>{details}</div>')
-    home_directions = ''.join(home_sections)
-    about = f'''<section class="home-about" aria-label="作者介绍"><div class="author-directions">{home_directions}</div><div class="author-contact"><span>微信：{E(author['wechat'])}</span><a href="{CONFIG['linktree']}">各平台与联系 ↗</a></div></section>'''
-    featured = ''
-    if featured_slug := CONFIG.get('featured_article'):
-        post = next((p for p in posts if p['slug'] == featured_slug), None)
-        if not post: raise ValueError(f'Unknown featured article: {featured_slug}')
-        featured = f'''<section class="home-featured" aria-labelledby="featured-title"><p class="eyebrow">精选作品 · 源码对比</p><h2 id="featured-title"><a href="{post['path']}">{E(post['title'])} <span aria-hidden="true">↗</span></a></h2></section>'''
+    about = """<section class="home-about" aria-label="作者介绍"><h2>关于我</h2>
+    <p>我是 Sylan。本科在山东大学学习物理和人工智能，硕士在新加坡国立大学学习 AI for Science，后来参与桌面办公 Agent 研发。这里记录我写过的代码、复现实验和仍待验证的判断。</p></section>"""
     topic_options = ''.join(f'<option value="{E(c,quote=True)}">{E(c)}</option>' for c in categories)
     works = render_projects(write, shell, plain)
-    body = f'''<main id="main"><section class="intro" id="top"><div><p class="eyebrow">SYLAN NING　 /　 BEIJING</p><h1>Sylan<span>。</span></h1><p class="intro-bio">我做 Agent 工程和 AI 产品。曾参与桌面办公 Agent 研发，最近在复现 Pi 的执行循环，也在研究团队如何评审 AI 写的代码。</p><a class="profile" href="https://github.com/ningsiyuan1024">GitHub ↗</a>　<a class="profile" href="#about">关于我 ↓</a></div><img class="portrait" src="/assets/avatar.png" alt="Sylan 的黑猫头像" width="152" height="152"></section>{works}{featured}<section class="archive" aria-labelledby="archive-title"><div class="archive-head"><h2 id="archive-title">文章 <span>{len(posts):02d}</span></h2><div class="archive-tools"><label><span class="sr-only">按主题筛选</span><select id="category"><option value="">全部主题</option>{topic_options}</select></label><label class="search"><span class="sr-only">搜索文章</span><input id="search" type="search" placeholder="搜索文章" autocomplete="off"><span aria-hidden="true">⌕</span></label></div></div><div id="articles">{''.join(cards)}</div><p id="no-results" hidden role="status">没有找到相关文章。</p></section><div id="about">{about}</div></main>'''
+    body = f'''<main id="main"><section class="intro" id="top"><div><p class="eyebrow">SYLAN NING　 /　 BEIJING</p><h1>Sylan<span>。</span></h1><p class="intro-bio">我做 Agent 工程和 AI 产品。曾参与桌面办公 Agent 研发，最近在复现 Pi 的执行循环，也在研究团队如何评审 AI 写的代码。</p><a class="profile" href="https://github.com/ningsiyuan1024">GitHub ↗</a>　<a class="profile" href="#about">关于我 ↓</a></div><img class="portrait" src="/assets/avatar.png" alt="Sylan 的黑猫头像" width="152" height="152"></section>{works}<section class="archive" aria-labelledby="archive-title"><div class="archive-head"><h2 id="archive-title">深度文章 <span>{len(posts):02d}</span></h2><div class="archive-tools"><label><span class="sr-only">按主题筛选</span><select id="category"><option value="">全部主题</option>{topic_options}</select></label><label class="search"><span class="sr-only">搜索文章</span><input id="search" type="search" placeholder="搜索文章" autocomplete="off"><span aria-hidden="true">⌕</span></label></div></div><div id="articles">{''.join(cards)}</div><p id="no-results" hidden role="status">没有找到相关文章。</p></section><div id="about">{about}</div></main>'''
     write('index.html',shell('Sylan 的项目与文章',body,description='Agent 工程与 AI 产品。Pi 执行循环、浏览器自动化、代码评审研究和生涯访谈。'))
-    def listing_source(post):
-        return '博客首发' if post['status']=='blog_original' else '原平台 '+post['source_url']
-    listing='\n'.join(f"- [{p['title']}]({BASE}{p['path']}): {p['published_at']} · {listing_source(p)} · [全文文本]({BASE}{p['path']}index.txt)" for p in posts)
-    listing = '\n'.join(f'- [{project[1]}]({BASE}/projects/{slug}/)' for slug, project in PROJECTS.items())+'\n\n'+listing
-    author_text = author['intro']+'\n\n'+'\n\n'.join(item['title']+'\n'+item['text'] for item in author['directions'])+'\n\n微信：'+author['wechat']
-    write('index.txt',f'Sylan\n\n{CONFIG["description"]}\n\n{author_text}\n\n{listing}\n')
-    write('llms.txt',f'# Sylan\n\n> Sylan 已公开发表文章的个人博客。\n\n## 作者与来源\n\n- [X](https://x.com/syunnng2)\n- [GitHub](https://github.com/ningsiyuan1024)\n- [Linktree]({CONFIG["linktree"]})\n\n文章保留原发表日期与原平台来源。译文、节选和引用的原始作者信息见各篇正文。\n\n## 文章\n\n{listing}\n\n## 订阅与目录\n\n- [RSS]({BASE}/feed.xml)\n- [站点地图]({BASE}/sitemap.xml)\n')
+    project_index = '\n'.join(f'- [{p[1]}]({BASE}/projects/{slug}/) · {p[2]} [文本]({BASE}/projects/{slug}/index.txt)' for slug,p in PROJECTS.items())
+    essays = '\n'.join(f"- [{p['title']}]({BASE}{p['path']}) · {p['published_at']} · {p['description']} [文本]({BASE}{p['path']}index.txt)" for p in posts)
+    directory = f'''# Sylan
+
+> {CONFIG["description"]}
+
+[GitHub](https://github.com/ningsiyuan1024)
+
+## 项目与实验
+
+{project_index}
+
+## 深度文章
+
+{essays}
+
+## 订阅与目录
+
+- [RSS]({BASE}/feed.xml)
+- [站点地图]({BASE}/sitemap.xml)
+'''
+    write('index.txt', directory)
+    write('llms.txt', directory)
     write('404.html',shell('页面未找到','<main id="main" class="article-page"><h1>页面未找到</h1><a href="/">返回文章列表 →</a></main>','/404.html'))
     write('.nojekyll','')
-    write('robots.txt',f'User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n')
+    write('robots.txt',f'User-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n')
     sitemap=ET.Element('urlset',xmlns='http://www.sitemaps.org/schemas/sitemap/0.9')
     for path in ['/']+[f'/projects/{slug}/' for slug in PROJECTS]+[p['path'] for p in posts]:
         ET.SubElement(ET.SubElement(sitemap,'url'),'loc').text=BASE+path

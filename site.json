@@ -1,25 +1,18 @@
 {
   "name": "Sylan",
   "url": "https://ningsiyuan1024.github.io",
-  "linktree": "https://ningsiyuan1024.github.io/sylan-linktree/",
-  "description": "AI、Agent 与创造。",
+  "description": "Sylan 的 Agent 工程研究与项目实践，涵盖 Pi 执行循环、上下文管理、浏览器自动化与代码评审。",
   "language": "zh-CN",
-  "author_footer": {
-    "intro": "我是 Sylan，物理系本硕。",
-    "directions": [
-      {
-        "title": "工作与研究",
-        "text": "在一家 To B 独角兽公司深度参与桌面办公 Agent 项目，最近关注 Harness、RSI 和主动 Agent。"
-      },
-      {
-        "title": "个人产品",
-        "text": "围绕 AI 办公与 AI 创意，整理往期合集，筹备答疑微信群（内含知识库）。Vibe Design 灵感库是其中的知识库模块。此外，我也做了一个围绕天赋商业化的产品，关注于怎么将大家的热情、才华和天赋转化为可盈利的产品。2万粉丝、2000+用户、500+订阅用户。"
-      },
-      {
-        "title": "日常生活",
-        "text": "爱好攀岩、健身、摄影和烹饪。"
-      }
-    ],
-    "wechat": "NINGSiyuan1024"
+  "articles": {
+    "agent-runtime-mcp-plugin-skill": {
+      "topic": "Agent Runtime",
+      "summary": "MCP 定义工具与资源的通信协议，Plugin 组织扩展的分发和加载，Skill 描述任务的执行方法。报告从加载、工具暴露、隔离、权限、诊断和故障回退六个环节分析运行时的职责。",
+      "project": "pi-bridge"
+    },
+    "pi-agent-beginners-notes": {
+      "topic": "Context Engineering",
+      "summary": "Pi 用 JSONL 保存会话树。一次模型请求只接收当前路径上经整理的消息、系统提示和工具定义。本文用分支切换和工具调用说明会话记录如何进入下一轮上下文。",
+      "project": "pi-loop"
+    }
   }
 }
