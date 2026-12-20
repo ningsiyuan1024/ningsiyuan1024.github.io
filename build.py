@@ -88,6 +88,22 @@ def sections(html):
 
 def editorial_body(slug, html):
     # Keep the verified X snapshot intact. Apply the excerpt to every rendered format.
+    # Keep source files intact. Select balanced blocks using exact editorial boundaries.
+    excerpts = {
+        'agents-md-overengineering': ('<div><div><span style="font-weight:bold"><span>Pi · AGENTS.md', '优先采用依赖，而不是自行实现。</span></span></div></div>'),
+        'perplexity-work-agent-harness': ('<div><div><span><span>相比于coding Agent', '上线前对其进行审查。</span></span></div></div>'),
+        'wechat-2247488939-1': ('<p style="color:rgb(36, 41, 47);text-align:left"><span>本文分析了 OpenClaw', '这个空白格不会空太久。</span></p>'),
+        'wechat-2247490714-1': ('<section style="text-align:left"><span><span><span>今天看了Ben Clavié', '真实知识工作的组织方式。</span></span></span></span></section></section>'),
+        'wechat-2247490732-1': ('<p style="color:rgb(51, 51, 51)"><span>今天分享的文章是Self-Harness', 'Prompt 灵感更有价值。</span></p>'),
+    }
+    if slug in excerpts:
+        start, end = excerpts[slug]
+        first = html.index(start)
+        excerpt = html[first:html.index(end, first) + len(end)]
+        # The original WeChat wrapper closes after several blank sections.
+        if slug == 'wechat-2247490714-1':
+            excerpt += '</section>'
+        return excerpt
     if slug != 'x-2123056607504498741':
         return html
     body, marker, footer = html.partition('<h2>关于我</h2>')

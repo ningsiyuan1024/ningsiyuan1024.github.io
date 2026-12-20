@@ -13,6 +13,54 @@
       "topic": "Context Engineering",
       "summary": "Pi 用 JSONL 保存会话树。一次模型请求只接收当前路径上经整理的消息、系统提示和工具定义。本文用分支切换和工具调用说明会话记录如何进入下一轮上下文。",
       "project": "pi-loop"
+    },
+    "agents-md-overengineering": {
+      "topic": "Agentic Engineering",
+      "summary": "为了减少 AI 写出的冗余代码，我翻了五个开源项目的 AGENTS.md。哪些边界情况值得处理？什么时候引入依赖能少维护一些代码？"
+    },
+    "perplexity-work-agent-harness": {
+      "topic": "Agent Harness",
+      "summary": "节选 Perplexity 的四个任务，看看会议简报、邮件分类和代码修复分别需要哪些工具、权限与验收步骤。"
+    },
+    "wechat-2247484324-1": {
+      "topic": "Agent 评测",
+      "summary": "从用户拿到的结果倒推评测指标，分别检查任务闭环、工具覆盖和交互体验，再用线上反馈修正离线评测。"
+    },
+    "wechat-2247484393-1": {
+      "topic": "Agent Runtime",
+      "summary": "一次技能调用分三层加载。哪些信息常驻上下文，什么时候读取 SKILL.md，什么时候交给脚本执行？"
+    },
+    "wechat-2247484425-1": {
+      "topic": "Context Engineering",
+      "summary": "用户偏好发生变化后，旧记录该怎么处理？对比结构化存储与向量检索各自适合保存的信息。"
+    },
+    "wechat-2247484438-1": {
+      "topic": "Agent 评测",
+      "summary": "参考 TravelPlanner 和 TripTailor，将行程评测拆成可行性、合理性和用户偏好三层。先排除无法执行的方案，再看体验。"
+    },
+    "wechat-2247484474-1": {
+      "topic": "Agent Runtime",
+      "summary": "从 Pi 的四个基础工具出发，讨论开发者如何用扩展改变命令执行行为，以及按需生成工具带来的维护取舍。"
+    },
+    "wechat-2247488939-1": {
+      "topic": "Context Engineering",
+      "summary": "对照 OpenClaw、Claude Code、Codex、Gemini CLI、OpenCode 和 Pi 的实现，追问压缩何时触发、哪些信息会丢失，以及如何验证摘要。"
+    },
+    "wechat-2247490714-1": {
+      "topic": "知识工作",
+      "summary": "读 Ben Clavié 的演讲，讨论多文档检索中，谁负责找到原始证据，谁负责核验、计算和汇总。"
+    },
+    "wechat-2247490732-1": {
+      "topic": "Agent Harness",
+      "summary": "Self-Harness 论文笔记。固定模型，让 Agent 从失败轨迹提出局部修改，再用留出集决定是否接受。验证器漏掉的错误会怎样影响结果？"
+    },
+    "x-2065217687744344195": {
+      "topic": "Context Engineering",
+      "summary": "对照 Hermes 的 Memory、Skill 和训练轨迹，讨论哪些经验适合留在运行时，哪些值得用于训练。"
+    },
+    "x-2112340585847865555": {
+      "topic": "Agent Harness",
+      "summary": "读《Agent Harness Engineering: A Survey》，梳理上下文预算、故障定位和系统级验证之间的关系。"
     }
   }
 }
