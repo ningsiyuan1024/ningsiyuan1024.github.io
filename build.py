@@ -64,7 +64,19 @@ def shell(title, body, path='/', description=None, article=None):
 <meta property="og:type" content="{'article' if article else 'website'}"><meta property="og:title" content="{E(title, quote=True)}">
 <meta property="og:description" content="{E(description, quote=True)}"><meta property="og:url" content="{BASE}{path}">
 <meta property="og:image" content="{social_image}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{E(title, quote=True)}"><meta name="twitter:description" content="{E(description, quote=True)}"><meta name="twitter:image" content="{social_image}"><link rel="stylesheet" href="/assets/style.css">
-<style>.archive-tools{{display:flex;align-items:center;gap:16px}}.archive-tools select{{background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--ink);padding:6px 8px;font:12px inherit}}.topic{{color:var(--accent)}}@media(max-width:700px){{.archive-tools{{gap:5px}}.archive-tools select{{max-width:108px}}}}</style>
+<style>.archive-tools{{display:flex;align-items:center;gap:16px}}.archive-tools select{{background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--ink);padding:6px 8px;font:12px inherit}}.topic{{color:var(--accent)}}@media(max-width:700px){{.archive-tools{{gap:5px}}.archive-tools select{{max-width:108px}}}}
+#about .timeline{{list-style:none;margin:0;padding:0;display:block}}
+#about .timeline li{{position:relative;display:grid;grid-template-columns:9.6rem 1fr;gap:1rem;padding:0 0 20px 24px;line-height:1.55}}
+#about .timeline li:last-child{{padding-bottom:0}}
+.timeline li:not(:last-child)::before{{content:"";position:absolute;left:4px;top:10px;height:100%;width:1px;background:var(--line)}}
+.timeline li::after{{content:"";position:absolute;left:0;top:7px;width:7px;height:7px;border:1px solid var(--muted);border-radius:50%;background:var(--paper)}}
+.timeline li:first-child::after{{background:var(--accent);border-color:var(--accent)}}
+.timeline .dates{{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:2px;white-space:nowrap}}
+.timeline strong{{font-size:16px;font-weight:600;color:var(--ink)}}
+#about.home-about h2{{font-size:19px;margin:0 0 20px}}
+#about.home-about{{padding:0 0 38px}}
+@media(max-width:620px){{#about .timeline li{{grid-template-columns:1fr;gap:2px;padding-left:20px}}.timeline .dates{{padding-top:0}}}}
+</style>
 <script type="application/ld+json">{structured_json}</script></head>
 <body><a class="skip" href="#main">跳到正文</a><header class="masthead"><a class="brand" href="/">Sylan<span>.</span></a>
 <nav aria-label="主导航"><a href="/#archive-title">文章</a><a href="https://github.com/ningsiyuan1024">GitHub ↗</a><a href="/feed.xml">RSS</a></nav></header>
@@ -154,11 +166,16 @@ def build():
         readable=ReadableText();readable.feed(p['html'])
         text_body=re.sub(r'\n[ \t]*\n(?:[ \t]*\n)+','\n\n',''.join(readable.parts)).strip()
         write('articles/'+p['slug']+'/index.txt',f"{p['title']}\n\n作者：Sylan\n原发表日期：{p['published_at']}\n博客地址：{BASE}{p['path']}\n{text_source}\n\n{text_body}\n")
-    about = """<section class="home-about" aria-label="作者介绍"><h2>关于我</h2>
-    <p>我是 Sylan。本科在山东大学学习物理和人工智能，硕士在新加坡国立大学学习 AI for Science，后来参与桌面办公 Agent 研发。这里记录我写过的代码、复现实验和仍待验证的判断。</p></section>"""
+    about = """<section class="home-about" id="about" aria-labelledby="bio-title"><h2 id="bio-title">关于我</h2><ol class="timeline">
+    <li><span class="dates"><time datetime="2026-05">2026.05</time> – <time datetime="2026-11">2026.11</time></span><div><strong>来也科技</strong><p>AI 原生开发者 · 桌面办公 Agent 与 Harness 研发</p></div></li>
+    <li><span class="dates"><time datetime="2026-01">2026.01</time> – <time datetime="2026-05">2026.05</time></span><div><strong>Talent2Business</strong><p>创业项目 · 产品设计与 Agent 研发</p></div></li>
+    <li><span class="dates"><time datetime="2025-01">2025.01</time> – <time datetime="2026-01">2026.01</time></span><div><strong>新加坡国立大学苏州研究院</strong><p>科研助理 · AI for Science</p></div></li>
+    <li><span class="dates"><time datetime="2023-08">2023.08</time> – <time datetime="2024-09">2024.09</time></span><div><strong>新加坡国立大学</strong><p>硕士 · AI for Science</p></div></li>
+    <li><span class="dates"><time datetime="2019-09">2019.09</time> – <time datetime="2023-06">2023.06</time></span><div><strong>山东大学</strong><p>本科 · 物理学与人工智能双学位</p></div></li>
+    </ol></section>"""
     topic_options = ''.join(f'<option value="{E(c,quote=True)}">{E(c)}</option>' for c in categories)
     render_projects(write, shell, plain)
-    body = f'''<main id="main"><section class="intro" id="top"><div><p class="eyebrow">SYLAN NING　 /　 BEIJING</p><h1>Sylan<span>。</span></h1><p class="intro-bio">我做 Agent 工程和 AI 产品。曾参与桌面办公 Agent 研发，最近在复现 Pi 的执行循环，也在研究团队如何评审 AI 写的代码。</p><a class="profile" href="https://github.com/ningsiyuan1024">GitHub ↗</a>　<a class="profile" href="#about">关于我 ↓</a></div><img class="portrait" src="/assets/avatar.png" alt="Sylan 的黑猫头像" width="152" height="152"></section><section class="archive" aria-labelledby="archive-title"><div class="archive-head"><h2 id="archive-title">深度文章 <span>{len(posts):02d}</span></h2><div class="archive-tools"><label><span class="sr-only">按主题筛选</span><select id="category"><option value="">全部主题</option>{topic_options}</select></label><label class="search"><span class="sr-only">搜索文章</span><input id="search" type="search" placeholder="搜索文章" autocomplete="off"><span aria-hidden="true">⌕</span></label></div></div><div id="articles">{''.join(cards)}</div><p id="no-results" hidden role="status">没有找到相关文章。</p></section><div id="about">{about}</div></main>'''
+    body = f'''<main id="main"><section class="intro" id="top"><div><p class="eyebrow">SYLAN NING　 /　 BEIJING</p><h1>Sylan<span>。</span></h1><a class="profile" href="https://github.com/ningsiyuan1024">GitHub ↗</a>　<a class="profile" href="#archive-title">文章 ↓</a></div><img class="portrait" src="/assets/avatar.png" alt="Sylan 的黑猫头像" width="152" height="152"></section>{about}<section class="archive" aria-labelledby="archive-title"><div class="archive-head"><h2 id="archive-title">深度文章 <span>{len(posts):02d}</span></h2><div class="archive-tools"><label><span class="sr-only">按主题筛选</span><select id="category"><option value="">全部主题</option>{topic_options}</select></label><label class="search"><span class="sr-only">搜索文章</span><input id="search" type="search" placeholder="搜索文章" autocomplete="off"><span aria-hidden="true">⌕</span></label></div></div><div id="articles">{''.join(cards)}</div><p id="no-results" hidden role="status">没有找到相关文章。</p></section></main>'''
     write('index.html',shell('Sylan 的个人博客',body,description=CONFIG['description']))
     essays = '\n'.join(f"- [{p['title']}]({BASE}{p['path']}) · {p['published_at']} · {p['description']} [文本]({BASE}{p['path']}index.txt)" for p in posts)
     directory = f'''# Sylan
