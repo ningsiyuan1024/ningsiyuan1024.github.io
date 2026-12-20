@@ -22,7 +22,7 @@ def verify():
     articles=[ROOT/'content'/slug/'article.json' for slug in config['articles']]
     expected={base+'/articles/'+slug+'/' for slug in config['articles']}
     pages=expected | {base+'/projects/'+slug+'/' for slug in PROJECTS} | {base+'/'}
-    assert {base+'/'+str(f.parent.relative_to(OUT))+'/' for f in (OUT/'articles').rglob('index.html')}==expected
+    assert {base+'/'+f.parent.relative_to(OUT).as_posix()+'/' for f in (OUT/'articles').rglob('index.html')}==expected
     for url in pages:
         folder=OUT/url[len(base)+1:]
         html=(folder/'index.html').read_text()
@@ -32,7 +32,11 @@ def verify():
         assert html.count('<h1>')==1 and (folder/'index.txt').stat().st_size>0
         for anchor in re.findall(r'href="#([^"]+)"',html):
             assert f'id="{anchor}"' in html, (url,anchor)
-        if url!=base+'/': assert url in (OUT/'llms.txt').read_text()
+        if url in expected or url==base+'/':
+            assert '/projects/' not in html and '精选项目' not in html
+    for name in ('index.txt', 'llms.txt'):
+        directory=(OUT/name).read_text()
+        assert '/projects/' not in directory and all(url in directory for url in expected)
     for f in OUT.rglob('*'):
         if f.suffix in ('.html','.xml','.txt'):
             assert not re.search('粉丝增长|加我微信|扫码入群|阅读人数|各平台主页|Linktree|订阅用户',f.read_text()), f
@@ -56,9 +60,9 @@ def verify():
             checked+=1
     rss=ET.parse(OUT/'feed.xml'); sitemap=ET.parse(OUT/'sitemap.xml')
     assert {node.text for node in rss.findall('./channel/item/link')}==expected
-    assert {node.text for node in sitemap.findall('.//{*}loc')}==pages
+    assert {node.text for node in sitemap.findall('.//{*}loc')}==expected | {base+'/'}
     assert len(rss.findall('./channel/item'))==len(articles)
-    assert len(sitemap.getroot())==len(articles)+1+len(PROJECTS)
+    assert len(sitemap.getroot())==len(articles)+1
     for slug in PROJECTS:
         for ext in ('html', 'txt'):
             assert (OUT/'projects'/slug/f'index.{ext}').is_file()

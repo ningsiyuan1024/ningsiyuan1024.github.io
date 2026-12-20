@@ -60,9 +60,9 @@ def render_projects(write, shell, plain):
         reading = {'pi-loop': ('pi-agent-beginners-notes','Pi 的会话与工具调用'),
                    'pi-bridge': ('agent-runtime-mcp-plugin-skill','MCP、Plugin 与 Skill 的运行时机制')}.get(slug)
         more = f'<p><a class="profile" href="/articles/{reading[0]}/">延伸阅读 · {reading[1]} →</a></p>' if reading else ''
-        body = f"""<main id="main" class="study"><a class="back" href="/#projects">← 项目目录</a>
+        body = f"""<main id="main" class="study"><a class="back" href="/#archive-title">← 返回文章列表</a>
         <p class="eyebrow">Sylan · {label}</p><h1>{title}</h1><p class="dek">{summary}</p>
-        {links}{''.join(blocks)}{more}<a class="back" href="/#projects">← 全部项目</a></main>"""
+        {links}{''.join(blocks)}{more}<a class="back" href="/#archive-title">← 返回文章列表</a></main>"""
         write(path.strip('/')+'/index.html', shell(title, body, path, summary))
         write(path.strip('/')+'/index.txt', '\n\n'.join([title, "Sylan", summary, *map(plain, blocks), link[1], GITHUB+repo]))
     return '<section class="works" id="projects"><h2>精选项目</h2><ol>'+''.join(rows)+'</ol></section>'
