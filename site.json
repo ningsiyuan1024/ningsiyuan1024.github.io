@@ -13,11 +13,6 @@
       "topic": "Context Engineering",
       "summary": "Pi 用 JSONL 保存会话树。一次模型请求只接收当前路径上经整理的消息、系统提示和工具定义。本文用分支切换和工具调用说明会话记录如何进入下一轮上下文。",
       "project": "pi-loop"
-    },
-    "x-2123056607504498741": {
-      "topic": "Coding Agent",
-      "summary": "得物技术案例解读。前后端分属多个仓库时，先让 Agent 参考已有实现，再用同一份接口规格约束并行开发。文中讨论 Mock 联调、分阶段验证，以及测试如何识别规格本身的错误。案例数据来自得物团队。",
-      "project": "agentic-engineering"
     }
   }
 }
