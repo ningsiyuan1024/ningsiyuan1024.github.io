@@ -1,0 +1,15 @@
+{
+  "slug": "pi-1-8-agent-recovery",
+  "title": "读 Pi 1.8 源码：Agent 中断之后，哪些操作可以重来？",
+  "published_at": "2026-12-20",
+  "source_url": "https://ningsiyuan1024.github.io/articles/pi-1-8-agent-recovery/",
+  "platform": "个人博客",
+  "status": "blog_original",
+  "cover": null,
+  "body_sha256": "435f35347dba239337b019a6d5b04156ae54ad688aba27ffdac603d6a54d906c",
+  "text_preserved": true,
+  "asset_count": 0,
+  "categories": [
+    "Agent Runtime"
+  ]
+}

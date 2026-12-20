@@ -89,6 +89,10 @@ def sections(html):
 def editorial_body(slug, html):
     # Keep the verified X snapshot intact. Apply the excerpt to every rendered format.
     # Keep source files intact. Select balanced blocks using exact editorial boundaries.
+    if slug == 'production-agent-runtime':
+        heading = html.index('<strong>关于我</strong>')
+        end = html.rindex('</p>', 0, heading) + len('</p>')
+        return html[:end].replace('https://app.notion.com/p/41abd3d7201c80aa913fef51b3dfa064', 'https://www.langchain.com/blog/runtime-behind-production-deep-agents') + '</section>'
     excerpts = {
         'agents-md-overengineering': ('<div><div><span style="font-weight:bold"><span>Pi · AGENTS.md', '优先采用依赖，而不是自行实现。</span></span></div></div>'),
         'perplexity-work-agent-harness': ('<div><div><span><span>相比于coding Agent', '上线前对其进行审查。</span></span></div></div>'),
