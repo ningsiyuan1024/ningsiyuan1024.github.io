@@ -62,10 +62,6 @@
       "topic": "Agent Harness",
       "summary": "读《Agent Harness Engineering: A Survey》，梳理上下文预算、故障定位和系统级验证之间的关系。"
     },
-    "pi-1-8-agent-recovery": {
-      "topic": "Agent Runtime",
-      "summary": "工具改完了文件，结果还没写回，进程就退出了。沿着 Pi 1.8 的 AgentSession 和 Durable Harness，分清会话历史、模型上下文与任务检查点。"
-    },
     "production-agent-runtime": {
       "topic": "Agent Runtime",
       "summary": "LangChain 技术文章中译。一次长任务中断后，运行时如何用检查点恢复进度？从重试、持久化到定时任务，梳理生产环境中的执行机制。"
