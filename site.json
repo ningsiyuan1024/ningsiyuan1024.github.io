@@ -180,6 +180,19 @@
         "building-persistent-agents",
         "agent-evals-in-production"
       ]
+    },
+    "perplexity-self-improving-skills": {
+      "title": "纠正一次，Agent 下次能记住吗？Perplexity 的 Skill 更新机制",
+      "topic": "Agent Harness",
+      "summary": "从一列漏掉的 PR 标题，到一次没有合并的修订。用四条模拟记录，检查一项新规则能否修复旧问题，同时保住原来做对的任务。",
+      "original_author": "Perplexity Engineering",
+      "role": "译介",
+      "original_url": "https://www.perplexity.ai/hub/blog/self-improving-skills",
+      "original_date": "2026-11-18",
+      "related": [
+        "perplexity-intelligence-architecture",
+        "agent-evals-in-production"
+      ]
     }
   }
 }

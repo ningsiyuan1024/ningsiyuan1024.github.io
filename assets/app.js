@@ -135,3 +135,51 @@ if (demo) {
   run();
   demo.hidden = false;
 }
+
+function replaySkills(version) {
+  const cases = [
+    {id:101, name:'例行周报', title:'修复导出空白页', status:'待审', expected:'#101 修复导出空白页 · 待审'},
+    {id:102, name:'标题缺失', title:'', status:'已合并', expected:'#102 标题待核 · 已合并'},
+    {id:103, name:'外发简报', title:'内部项目代号', status:'待审', hide:true, expected:'#103 · 待审'},
+    {id:104, name:'精简模式', title:'更新依赖', status:'已关闭', compact:true, expected:'#104 · 已关闭'}
+  ];
+  return cases.map(c => {
+    const include = version === 'always' || (version === 'bounded' && !c.hide && !c.compact);
+    const actual = '#' + c.id + (include ? ' ' + (c.title || '标题待核') : '') + ' · ' + c.status;
+    return {...c, actual, pass: actual === c.expected};
+  });
+}
+
+const replay = document.querySelector('[data-skill-replay]');
+if (replay) {
+  const selector = replay.querySelector('select');
+  const panel = replay.querySelector('.replay-results');
+  const baseline = replaySkills('base');
+  const compare = () => {
+    const rows = replaySkills(selector.value);
+    const passed = rows.filter(item => item.pass).length;
+    const lost = rows.filter((item,i) => baseline[i].pass && !item.pass).length;
+    const fixed = rows.filter((item,i) => !baseline[i].pass && item.pass).length;
+    replay.querySelector('output').textContent = '通过 ' + passed + ' / 4　·　修复 ' + fixed + ' 项　·　退步 ' + lost + ' 项';
+    panel.replaceChildren();
+    rows.forEach((item,i) => {
+      const row = document.createElement('div');
+      const title = document.createElement('b');
+      const change = baseline[i].pass === item.pass ? (item.pass ? '通过' : '未通过') : (item.pass ? '已修复' : '有退步');
+      title.textContent = item.name + '　' + change;
+      const result = document.createElement('span');
+      result.textContent = item.actual;
+      row.dataset.verdict = item.pass ? 'pass' : 'fail';
+      row.append(title, result);
+      if (!item.pass) {
+        const note = document.createElement('small');
+        note.textContent = '预期　' + item.expected;
+        row.append(note);
+      }
+      panel.append(row);
+    });
+  };
+  selector.addEventListener('change', compare);
+  compare();
+  replay.hidden = false;
+}
