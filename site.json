@@ -4,6 +4,10 @@
   "description": "Sylan 的 Agent 工程研究与项目实践，涵盖 Pi 执行循环、上下文管理、浏览器自动化与代码评审。",
   "language": "zh-CN",
   "articles": {
+    "pstack-map": {
+      "topic": "Agentic Engineering",
+      "summary": "Lauren Tan（poteto）的 pstack 工作流地图，按开发阶段整理技能、通用工具和工程原则。"
+    },
     "agent-runtime-mcp-plugin-skill": {
       "topic": "Agent Runtime",
       "summary": "MCP 定义工具与资源的通信协议，Plugin 组织扩展的分发和加载，Skill 描述任务的执行方法。报告从加载、工具暴露、隔离、权限、诊断和故障回退六个环节分析运行时的职责。",
