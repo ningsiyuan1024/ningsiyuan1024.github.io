@@ -65,6 +65,10 @@
     "production-agent-runtime": {
       "topic": "Agent Runtime",
       "summary": "LangChain 技术文章中译。一次长任务中断后，运行时如何用检查点恢复进度？从重试、持久化到定时任务，梳理生产环境中的执行机制。"
+    },
+    "voice-to-essay-prompt": {
+      "topic": "AI 写作",
+      "summary": "口述时，最值得写的想法可能只是一句顺口带过的话。这条提示词请 AI 找出它，检查推理中的漏洞，再按你的立场和语气写成初稿。"
     }
   }
 }
