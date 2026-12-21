@@ -163,6 +163,19 @@
       "original_author": "Shannu",
       "role": "整理与补充",
       "original_url": "https://x.com/shannnu_18/status/2132807069547868490"
+    },
+    "perplexity-intelligence-architecture": {
+      "title": "Perplexity 把 42 个工具减到十几个，Agent 怎么完成更多工作？",
+      "topic": "Agent Harness",
+      "summary": "同样查 12 个版本，模型和运行时的交接从 24 次减到 2 次。用一个能复现的例子，看懂 Perplexity 怎样设计工具、上下文和模型介入的时机。",
+      "original_author": "Perplexity Frontier Research",
+      "role": "译介",
+      "original_url": "https://www.perplexity.ai/hub/blog/intelligence-architecture",
+      "original_date": "2026-12-17",
+      "related": [
+        "building-persistent-agents",
+        "agent-evals-in-production"
+      ]
     }
   }
 }

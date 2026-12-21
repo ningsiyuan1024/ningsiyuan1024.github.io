@@ -96,3 +96,42 @@ if (toolbar) {
   toolbar.hidden = false;
   refresh();
 }
+
+const demo = document.querySelector('[data-bisection]');
+if (demo) {
+  const controls = demo.querySelector('select');
+  const steps = demo.querySelector('ol');
+  const conclusion = demo.querySelector('output');
+  const run = () => {
+    const scenario = controls.value;
+    const test = n => {
+      if (scenario === 'timeout' && n === 3072) return '超时';
+      if (scenario === 'isolated' && n === 1536) return '失败';
+      return n < 2717 ? '通过' : '失败';
+    };
+    steps.replaceChildren();
+    let left = 1;
+    let right = 4096;
+    while (left < right) {
+      const mid = Math.floor((left + right) / 2);
+      const result = test(mid);
+      const item = document.createElement('li');
+      item.dataset.result = result;
+      item.textContent = mid + ' · ' + result;
+      steps.append(item);
+      if (result === '超时') {
+        conclusion.textContent = '第 2 次检查超时。还不能确定 3072 的状态，保留 2049 至 4096 整段，等待重试。';
+        return;
+      }
+      if (result === '通过') left = mid + 1;
+      else right = mid;
+    }
+    let actual = 1;
+    while (actual < 4096 && test(actual) === '通过') actual++;
+    conclusion.textContent = '二分查找返回 ' + left + '，逐项扫描返回 ' + actual + '。' +
+      (left === actual ? '两种方法一致。' : '第一次检查时 2048 通过，程序随即排除了 1 至 2048，漏掉了 1536。');
+  };
+  controls.addEventListener('change', run);
+  run();
+  demo.hidden = false;
+}

@@ -83,3 +83,13 @@ body { -webkit-font-smoothing:antialiased; }
   .task,figure { break-inside:avoid; }
   .prose h2,.prose h3 { break-after:avoid; }
 }
+
+[data-bisection] { margin:2em 0; padding:20px 0; border-block:1px solid var(--line); }
+[data-bisection] label { display:flex; flex-wrap:wrap; align-items:center; gap:12px; font-size:15px; }
+[data-bisection] select { font:inherit; max-width:100%; background:var(--paper); color:var(--ink); border:1px solid #b2afa6; padding:6px 10px; border-radius:4px; }
+.article-page .prose [data-bisection] ol { padding:0; display:grid; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); gap:6px; }
+.article-page .prose [data-bisection] li { font-size:14px; font-variant-numeric:tabular-nums; list-style:none; padding:6px 10px; margin:0; color:#075856; background:#e6f0ea; }
+[data-bisection] li::before { content:counter(list-item, decimal-leading-zero); margin-right:10px; font:italic 12px Georgia,serif; }
+.article-page .prose [data-bisection] li[data-result="失败"] { background:#f7e9e0; color:#92371e; }
+.article-page .prose [data-bisection] li[data-result="超时"] { background:#efe4ca; color:#685328; }
+[data-bisection] output { display:block; font-size:15px; line-height:1.8; }
