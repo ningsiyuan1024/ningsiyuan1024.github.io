@@ -1,0 +1,128 @@
+<h3>原文要点</h3>
+<ul><li>把你觉得 Claude 接不下来的任务完整交给它，再给它一套能亲自运行、试用和验证应用的办法。</li><li>每次需要你介入，都值得追问一句，Claude 当时缺了什么？把缺的条件补上，它下次就能独立推进得更远。</li><li>让 Claude 把验证结果打印出来。事先写明哪些条件不能改，尤其别让它改动用来评判这次修改的测试。</li></ul>
+<p>我刚用 Claude Code 做了一款圣诞主题的单板滑雪游戏，叫 Shred The Halls。借这个机会，我想介绍一下自己用 Claude 开发应用的一种方式。希望其中有些经验对你有用。</p>
+<p class="citation"><a href="https://x.com/addyosmani/status/2132737146096353512">游戏预告片 · 43 秒，见原文开头</a></p>
+<p>在游戏里，你扮演 Claude Code 的吉祥物 Clawd，从阳光明媚的山顶一路滑下，跃过行驶中的列车，沿着栏杆滑过冰洞，最后落在极光下的村庄里。整个游戏在一个浏览器标签页里就能玩。</p>
+<figure><a href="/articles/claude-code-apps/assets/2.jpg" aria-label="放大查看 · Clawd 正在做 Clawdcopter 动作。屏幕上是真实的 Claude Code 界面，游戏画面也来自实际游玩过程。"><img src="/articles/claude-code-apps/assets/2.jpg" alt="Clawd 正在做 Clawdcopter 动作。屏幕上是真实的 Claude Code 界面，游戏画面也来自实际游玩过程。" width="2048" height="1337" loading="lazy" decoding="async"></a><figcaption>Clawd 正在做 Clawdcopter 动作。屏幕上是真实的 Claude Code 界面，游戏画面也来自实际游玩过程。</figcaption></figure>
+<p>这款游戏最让我兴奋的一点，是 Claude 给自己加上了玩游戏的能力。这是我用来验证结果的一环。</p>
+<p>为了写这篇文章，Claude 从山顶往下滑了 36 趟，总共只用了大约 10 秒。它发现，四名选手里有两名只要一直按住上方向键就能赢。平时得由我自己发现这个问题，再发一条消息告诉它。</p>
+<p>如果每个会话都需要你每五分钟提点一次，同时照看两三个就差不多了。如果一天只需要介入一两次，你就能同时跟进几十个会话。所以每次需要我插手，我都会问自己，Claude 当时缺了什么？然后尽量在下一次把条件补齐。</p>
+<p>下面是我在终端和桌面应用里使用 Claude 的十条经验，本地和云端都涉及。这个业余项目的细节都可以公开，正好拿来举例。我们团队里每个人的工作方式都略有不同，挑适合自己的用就好。</p>
+<h2>把完整的开发任务交给 Claude</h2>
+<p>大多数人交给 Claude 的工作，只占它实际能力的一小部分。</p>
+<p>我以前写过，使用 Agent 时可以把目标定得更高。早期模型能力有限，我们学会了把工作拆成小块，这个习惯一直延续至今。《Shred The Halls》有四名选手、三种模式，雪道全长三公里。要做出这些内容，我会先写这样一段话，省去来回沟通五十次的工夫。</p>
+<blockquote>做一款 3D 圣诞单板滑雪游戏，让我能扮演 Clawd。从阳光明媚的山顶出发，终点是北极光下的村庄。刻滑时要有速度感，从大跳台腾空时，要让人真切地感到自己飞得很高。手机上也得能玩。你自己玩一遍，然后给我剪一支预告片。<br><br>我对细节和品质的要求非常高，尤其希望音效和音乐足够出色。</blockquote>
+<p>这里没有提框架，也没有指定物理引擎。</p>
+<p>提示词只描述了玩起来的感受。每一种感受背后都有许多细小的设计决定。比如从最大的跳台起跳时，游戏速度会降到平时的一半左右，镜头拉远，音乐仿佛隔了一层。把你最在意的体验说清楚，Claude 就能自己做这些决定。</p>
+<p>同样的办法也适用于一个有十年历史的代码库。</p>
+<blockquote>低价安卓手机上的结账流程有点慢。查明原因，在不改动支付 API 的前提下，把耗时缩短到两秒以内。把优化前后的录屏发给我。</blockquote>
+<p>我喜欢要求 Claude 提交录屏，因为录屏迫使它亲自使用应用。</p>
+<p>比如《Shred The Halls》的预告片用的就是游戏本身的物理系统和渲染器。要录到飞跃列车的镜头，就得真的跳过那列火车。</p>
+<p>我还会试着提出一些自己都觉得未必能实现的要求。做这款游戏时，我告诉 Claude，完成之后再把游戏做好五到十倍。如果一项工作已经做得不错，但你觉得还有很大潜力，可以试试这样的要求。</p>
+<blockquote>这个页面已经很快了，但我怀疑还有一处被忽略的优化机会，能让速度再提高十倍。找出来，保留应用的核心功能，给我看优化前后的耗时。</blockquote>
+<p>如果连开头那段需求都还写不出来，可以让 Claude 采访你，把回答整理成文。那些你答不上来的问题，值得在动手开发之前想清楚。</p>
+<p>要做出真正出色、值得反复玩的游戏，角色、世界和关卡都得用心设计。这与前面的做法并不冲突，取决于你愿意在前期投入多少时间打磨体验。</p>
+<h2>只和一个 Claude 沟通，由它协调其他会话</h2>
+<p>开发比较复杂的应用时，我会把它放进一个 Claude Project。在项目里，你可以一直和同一个协调者对话。它把任务分给不同的工作线程，每个线程都是一个完整的 Claude Code 会话，默认各自在独立的云端机器上运行。协调者会阅读各线程的报告，随时回应你的消息。</p>
+<p>这样一来，提需求时就不必整理得那么井井有条。比如玩了几趟，发现雪崩时画面卡顿、极光太暗，又想到一个玩法，想和自己上一趟滑行的影子比赛。这些都可以写进一条消息。稍后发现放烟花时掉帧，协调者会判断该把补充信息交给哪个线程。</p>
+<figure><a href="/articles/claude-code-apps/assets/3.jpg" aria-label="放大查看 · 一条消息分成了四个线程。后续补充的信息发给了已经掌握相关背景的线程。"><img src="/articles/claude-code-apps/assets/3.jpg" alt="一条消息分成了四个线程。后续补充的信息发给了已经掌握相关背景的线程。" width="2048" height="1216" loading="lazy" decoding="async"></a><figcaption>一条消息分成了四个线程。后续补充的信息发给了已经掌握相关背景的线程。</figcaption></figure>
+<p>项目指令可以规定 Claude 什么时候需要停下来问你。</p>
+<blockquote>容易撤销的决定，你自行判断，事后告诉我做了什么。要修改存档格式或合并代码，先问我，并说明你倾向于怎么做。涉及同一批文件的工作，比如滑雪板的物理模拟，放在同一个线程里。开发过程中随时提交并推送代码，留一个我能试玩的版本。</blockquote>
+<p>Projects 可在桌面端、网页端和手机上使用。在终端里，也可以让单个会话承担类似的协调工作。</p>
+<p>由你负责协调。把每项任务交给一个后台子 Agent，各自在独立的 Git worktree 里工作。收到结果后逐一检查。</p>
+<h2>让 Claude 能亲自使用应用</h2>
+<p>如果只打算采纳一条建议，我会选这一条。《Shred The Halls》的随机数可以指定种子，游戏时钟可以逐步推进，还有一套从对手选手那里移植过来的自动驾驶逻辑。有了这些，Claude 就能把任意一名选手放在雪道上的任意位置，随时暂停在某一帧。</p>
+<figure><a href="/articles/claude-code-apps/assets/4.jpg" aria-label="放大查看 · Claude Code · 如果只打算采纳一条建议，我会选这一条。《Shred The Halls》"><img src="/articles/claude-code-apps/assets/4.jpg" alt="Claude Code · 如果只打算采纳一条建议，我会选这一条。《Shred The Halls》" width="2032" height="702" loading="lazy" decoding="async"></a></figure>
+<p>要测试 Santa’s Leap 跳台，Claude 可以直接跳过前两公里半。</p>
+<p>Claude 甚至可以在完全不渲染画面的情况下玩游戏。正常滑行约一小时才能完成的 36 趟，它只花了 10 秒。四名选手和三种模式的每一种组合，都能用三种不同的玩法测试一遍。</p>
+<figure><a href="/articles/claude-code-apps/assets/5.jpg" aria-label="放大查看 · Claude Code · Claude 甚至可以在完全不渲染画面的情况下玩游戏。正常滑行约一小时才"><img src="/articles/claude-code-apps/assets/5.jpg" alt="Claude Code · Claude 甚至可以在完全不渲染画面的情况下玩游戏。正常滑行约一小时才" width="2048" height="822" loading="lazy" decoding="async"></a></figure>
+<p>你的应用可能需要一套预置数据、一个测试账号，以及能直接进入各种罕见状态的链接。开发下一个功能之前，先让 Claude 把这些准备好，今后的会话都能用上。在桌面端，Claude 可以在 Browser 面板里验证修改。终端里可以试试 /verify。</p>
+<blockquote>把启动应用的步骤写成名为 verify 的 Skill，放进 .claude/skills/ 目录。对这款游戏来说，里面写的是如何启动游戏、选择选手，再直接跳到 Santa’s Leap。这样 Claude 就知道，提交修改前要先运行 verify。</blockquote>
+<p>一旦 Claude 有办法测量结果，就可以给它设定目标。</p>
+<blockquote>/goal 任何选手都不能只靠按住上方向键赢得比赛，同时自动驾驶仍然能用四名选手分别获胜。不得修改滑雪板的操控逻辑或测试。每轮都打印比赛名次。最多运行 25 轮，届时无论如何都要停止。</blockquote>
+<p>设定目标后，每轮结束时都会有第二个模型检查结果。目标还没达到，它就让 Claude 继续。这个模型只能看到对话，所以务必让 Claude 把证据打印出来。也要明确规定哪些条件不能改变，否则最容易钻的空子就是让所有人都赢不了。</p>
+<p>别让 Claude 改测试。如果一项修改可以顺带改掉评判它的标准，这项检查就失效了。</p>
+<figure><a href="/articles/claude-code-apps/assets/6.jpg" aria-label="放大查看 · Claude Code · 别让 Claude 改测试。如果一项修改可以顺带改掉评判它的标准，这项检"><img src="/articles/claude-code-apps/assets/6.jpg" alt="Claude Code · 别让 Claude 改测试。如果一项修改可以顺带改掉评判它的标准，这项检" width="2048" height="1040" loading="lazy" decoding="async"></a></figure>
+<h2>在可交互的原型里做决定</h2>
+<p>镜头该放在 Clawd 身后 3.4 米还是 7 米？读开发计划很难判断，踏上滑雪板玩五秒钟，我就知道了。</p>
+<p>碰到这类涉及个人偏好的问题，我会让 Claude 做一个 Artifact。这是一个可以直接操作的页面，Claude 能从终端或桌面端把它发布到私有链接。</p>
+<blockquote>为 Aurora Woods 做一个能切换三种镜头的 Artifact。凡是你拿不准的参数，都加上滑块。再放一个按钮，把我选好的设置复制成一段提示词。</blockquote>
+<p>有些原型可以长期保留，让 Claude 在开发过程中自动更新。有些只为迅速做出一次决定，用完就可以丢掉。</p>
+<figure><a href="/articles/claude-code-apps/assets/7.jpg" aria-label="放大查看 · 这个临时工具只为做一次选择。三个镜头展示的是同一趟滑行的同一时刻。"><img src="/articles/claude-code-apps/assets/7.jpg" alt="这个临时工具只为做一次选择。三个镜头展示的是同一趟滑行的同一时刻。" width="2048" height="1280" loading="lazy" decoding="async"></a><figcaption>这个临时工具只为做一次选择。三个镜头展示的是同一趟滑行的同一时刻。</figcaption></figure>
+<p>我的同事 Felix Rieseberg 重新设计个人网站时，前后看了大约 25 个原型，又让 Claude 为喜欢的方案各做五个变体。整个项目用了约 60 个线程，大部分工作是在手机上完成的。</p>
+<p>游戏还是得亲自玩。Claude 可以告诉你，按住一个键就能逃过雪崩。至于这是不是太容易了，还是对圣诞节早晨玩游戏的五岁孩子恰到好处，得由你来判断。</p>
+<p>从头开发应用时，可以先让 Claude 做一个能逐屏点击体验主要流程的页面。调整到满意，再以它为蓝本开发正式版本。</p>
+<h2>让子 Agent 互相质疑</h2>
+<p>我不需要为 Agent 画一张组织架构图。Claude 自己就能拆分工作，很多时候，一个 Agent 足以完成任务。为这篇文章做的全部试玩测试都在一个会话里完成，没有动用子 Agent。如果确实需要多个 Agent，先想清楚每个 Agent 应该知道多少。</p>
+<p>处理支线任务时，给它完整的上下文。</p>
+<p>在终端里，/subtask 会启动一个了解当前全部对话的子 Agent，完成任务后把结果带回来。如果想试试坡度更陡的 U 型池，也可以用 /fork 把当前对话复制到一个新会话里。</p>
+<p>做审查时，尽量少给背景。</p>
+<p>一个刚启动的子 Agent 不知道你为什么相信这段代码能工作。把应用交给它，让它想办法找出问题。有个 Claude 从没看过我开发游戏时的对话，却发现按 V 切换到广角视角后，暂停菜单仍显示“Chase camera”（追踪镜头）。</p>
+<p>/code-review 可以对代码差异做类似的审查。记得限制轮数。我们有一个 PR 在一夜之间经历了五十多轮审查和修复，最后由作者叫停。如果三轮之后还在不断发现问题，就该退一步，重新考虑原来的方案。</p>
+<p>大范围排查时，每个 Agent 只负责一部分。</p>
+<p>告诉 Claude “Use a workflow”，它就会编写脚本来调度 Agent。这样，山脚下的村庄也能得到和山顶一样细致的检查。Pro 用户需要先在 /config 里打开 Dynamic workflows。</p>
+<blockquote>用工作流对整座山的九个区域做压力测试。尝试头朝下落地、从侧面撞上栏杆、在半空中暂停。每发现一个问题，就交给一个新的 Agent 尝试推翻这个结论。只输出可以复现的问题。</blockquote>
+<p>最后两句值得保留。否则，你可能得花一下午核实一堆听起来很可信的 Bug 报告。</p>
+<figure><a href="/articles/claude-code-apps/assets/8.png" aria-label="放大查看 · Claude Code · 最后两句值得保留。否则，你可能得花一下午核实一堆听起来很可信的 Bug "><img src="/articles/claude-code-apps/assets/8.png" alt="Claude Code · 最后两句值得保留。否则，你可能得花一下午核实一堆听起来很可信的 Bug " width="2048" height="943" loading="lazy" decoding="async"></a></figure>
+<h2>用 TLA+ 检查状态机</h2>
+<p>有些 Bug 只会在事件以某个特定顺序发生时出现，而此前谁也没试过这种顺序。</p>
+<p>使用 TLA+ 时，你先定义系统有哪些状态，再由模型检查器遍历模型中所有可能的事件顺序。很多人抽不出时间学习 TLA+，现在可以让 Claude 代写。</p>
+<p>Claude Code 的创建者 Boris Cherny 用证明语言 Lean 对 Claude Agent SDK 做过类似的工作。几条简短的提示词就产生了 16 个修复 Bug 的 PR。</p>
+<p>为了写这篇文章，我让 Claude 用 TLA+ 检查《Shred The Halls》。它注意到滑行结束和成绩保存之间有一段间隔，于是写了一个 18 行的模型，规定了一条必须始终成立的规则——只要完成比赛，成绩就一定要算数。模型检查器只用了四步就找到了反例。</p>
+<figure><a href="/articles/claude-code-apps/assets/9.png" aria-label="放大查看 · Claude Code · 为了写这篇文章，我让 Claude 用 TLA+ 检查《Shred Th"><img src="/articles/claude-code-apps/assets/9.png" alt="Claude Code · 为了写这篇文章，我让 Claude 用 TLA+ 检查《Shred Th" width="2048" height="1825" loading="lazy" decoding="async"></a></figure>
+<p>选手冲线后，游戏会先庆祝三秒钟，再保存成绩。如果在这三秒里暂停并点击“重新开始”，成绩就会丢失。Claude 在浏览器里复现了这个问题。它以 496,682 分赢得比赛，个人最高分却是零。</p>
+<figure><a href="/articles/claude-code-apps/assets/10.jpg" aria-label="放大查看 · Claude Code · 选手冲线后，游戏会先庆祝三秒钟，再保存成绩。如果在这三秒里暂停并点击“重"><img src="/articles/claude-code-apps/assets/10.jpg" alt="Claude Code · 选手冲线后，游戏会先庆祝三秒钟，再保存成绩。如果在这三秒里暂停并点击“重" width="2048" height="922" loading="lazy" decoding="async"></a></figure>
+<p>修复只需改一行代码。此前 36 趟测试一次都没发现这个问题，因为自动驾驶从来不会等得不耐烦。</p>
+<p>开发自动保存、重试或同步之类的功能时，可以这样提要求。</p>
+<blockquote>用 TLA+ 为同步逻辑建模。用英语写明哪些性质必须始终成立。逐一在实际代码里复现每个反例，确认能够复现后再修复。</blockquote>
+<p>事件顺序问题适合用 TLA+。要证明某种性质对所有输入都成立，可以用 Lean，比如连击倍率永远不超过 10，退款金额永远不超过实收金额。两种方法检查的都是代码的模型，模型本身也可能有误。要读一遍规则，并要求 Claude 在实际程序里复现问题。</p>
+<p>如果暂时不打算用 TLA+，基于性质的测试也很适合检验 Agent 的工作。写出一条你认为不可能被违反的断言，比如“只要完赛，成绩就一定算数”，再用 fast-check 或 Hypothesis 之类的库生成成千上万组输入，尝试找出反例。暂停和重新开始也要纳入其中。</p>
+<h2>合上笔记本电脑</h2>
+<p>《Shred The Halls》的预告片有 17 个镜头，1,400 帧画面，逐帧渲染。没必要坐在电脑前看着它跑完。本文涉及的试玩测试也都在云端完成。</p>
+<p>云端会话的好处是合上笔记本电脑之后任务仍在继续，你随时随地都能回复。我很喜欢出门后还能用手机接着做游戏。只要还需要根据刚做出来的效果反复调整，我就继续参与。等到能说清楚什么算完成，就可以交给 Claude 独立执行。</p>
+<figure><a href="/articles/claude-code-apps/assets/11.jpg" aria-label="放大查看 · 先调好刻滑的手感，再把预告片的制作交到云端。"><img src="/articles/claude-code-apps/assets/11.jpg" alt="先调好刻滑的手感，再把预告片的制作交到云端。" width="2048" height="1337" loading="lazy" decoding="async"></a><figcaption>先调好刻滑的手感，再把预告片的制作交到云端。</figcaption></figure>
+<p>只要电脑保持唤醒状态，本地开发也可以暂时离开。</p>
+<figure><a href="/articles/claude-code-apps/assets/12.jpg" aria-label="放大查看 · Claude Code · 只要电脑保持唤醒状态，本地开发也可以暂时离开。"><img src="/articles/claude-code-apps/assets/12.jpg" alt="Claude Code · 只要电脑保持唤醒状态，本地开发也可以暂时离开。" width="2048" height="1178" loading="lazy" decoding="async"></a></figure>
+<p>连接好本机后，同一个项目就可以同时使用本地和云端环境。比如某个任务需要接入你的 VPN，或需要用模拟器验证触控输入，就可以指定相应线程在本机运行。</p>
+<figure><a href="/articles/claude-code-apps/assets/13.jpg" aria-label="放大查看 · Claude Code · 连接好本机后，同一个项目就可以同时使用本地和云端环境。比如某个任务需要接"><img src="/articles/claude-code-apps/assets/13.jpg" alt="Claude Code · 连接好本机后，同一个项目就可以同时使用本地和云端环境。比如某个任务需要接" width="2047" height="1627" loading="lazy" decoding="async"></a></figure>
+<p>离开之前，记得保护主分支，配置好 auto mode。云端项目线程不会应用仓库里的 hooks 和权限规则，所以必须执行的检查要放进 CI，提供给云端的密钥也应尽量少。初次配置可参考 Claude Code 最佳实践。</p>
+<p>本地会话还可以再加一道限制。对丢弃未提交的修改这类难以撤销的操作，设置拒绝规则。Claude Code 会先检查这些规则，之后才轮到 auto mode 判断。</p>
+<h2>像处理收件箱一样管理本地会话</h2>
+<p>有些任务更适合留在本地。我用的云端会话没有 GPU，渲染《Shred The Halls》每帧要一到三秒。拿来截张图绰绰有余，却看不出雪崩时画面是否流畅。</p>
+<p>在终端里运行 claude agents，就能看到所有后台会话。也可以直接输入任务，启动新会话。它会先切换到一个新的 worktree，再开始修改。</p>
+<figure><a href="/articles/claude-code-apps/assets/14.png" aria-label="放大查看 · Claude Code · 在终端里运行 claude agents，就能看到所有后台会话。也可以直"><img src="/articles/claude-code-apps/assets/14.png" alt="Claude Code · 在终端里运行 claude agents，就能看到所有后台会话。也可以直" width="2048" height="1201" loading="lazy" decoding="async"></a></figure>
+<p>在桌面应用里，Claude 可以读取其他本地桌面会话，并给它们发消息。你可以问其中一个会话，“哪些会话在等我处理？幽灵选手和对手配速这两项修改会不会冲突？”</p>
+<p>按住 Option 键点击会话，就能在分栏视图中打开它。Windows 和 Linux 上用 Alt 键。</p>
+<figure><a href="/articles/claude-code-apps/assets/15.jpg" aria-label="放大查看 · Aurora 会话回答了问题。旁边打开的 iOS touch 会话也有一个问题在等我答复。"><img src="/articles/claude-code-apps/assets/15.jpg" alt="Aurora 会话回答了问题。旁边打开的 iOS touch 会话也有一个问题在等我答复。" width="2048" height="1161" loading="lazy" decoding="async"></a><figcaption>Aurora 会话回答了问题。旁边打开的 iOS touch 会话也有一个问题在等我答复。</figcaption></figure>
+<p>还有几项设置能让本地开发更顺手。</p>
+<h3>让新工作区带上开发配置</h3>
+<p>把开发环境的 .env 文件列在 .worktreeinclude 中，创建新 worktree 时就会包含它。</p>
+<h3>把运行环境隔离开</h3>
+<p>让 Claude 为每个 worktree 分配独立的端口和数据库，免得一个会话在另一个会话的环境里验证雪崩效果，自己还浑然不觉。</p>
+<h3>选择新分支的起点</h3>
+<p>如果希望新 worktree 基于本地尚未推送的提交创建，可以把 worktree.baseRef 设为 &quot;head&quot;。默认起点是远端的默认分支。</p>
+<p>在信任的仓库中，前台终端会话快结束时可以运行 /ship。Claude 会创建 PR，自行审查，处理 CI 失败和审查意见，直到可以由你合并。</p>
+<p>涉及风险的修改，以及日后其他代码会仿照的写法，我仍然希望有人亲自审阅，或者根据 Claude 提供的证据加以核实。</p>
+<figure><a href="/articles/claude-code-apps/assets/16.jpg" aria-label="放大查看 · Claude Code · 涉及风险的修改，以及日后其他代码会仿照的写法，我仍然希望有人亲自审阅，或"><img src="/articles/claude-code-apps/assets/16.jpg" alt="Claude Code · 涉及风险的修改，以及日后其他代码会仿照的写法，我仍然希望有人亲自审阅，或" width="2048" height="943" loading="lazy" decoding="async"></a></figure>
+<h2>让 Claude 自动压缩上下文</h2>
+<p>对话过长时，Claude 会用一份摘要替换之前的对话，继续工作。在目前支持 100 万 token 上下文的模型上，默认大约到 40 万 token 时会触发压缩。我会保留这个设置。</p>
+<p>摘要难免丢失一些细节。多数情况下影响不大。更值得考虑的是，换一个全新的会话，仅凭磁盘上的文件，它能接着做下去吗？</p>
+<p>我无意间做过一次这样的测试。负责试玩《Shred The Halls》的会话拿到了全部游戏文件，却没看过我们的对话。几分钟后，它就已经滑上了雪道。</p>
+<p>它无法还原的是当初做决定的原因。游戏用 clawdmus 作为存档键名，没人写下原因。如果顺手把它改成和游戏标题一致，所有玩家已经解锁的滑雪板都会消失。</p>
+<p>每次压缩后，Claude 都会重新加载项目根目录下的 CLAUDE.md。我会在里面留两条说明。</p>
+<blockquote>长任务期间维护一份 NOTES.md，记录目标、做过哪些决定及其理由、哪些办法行不通，以及下一步要做什么。每次压缩上下文后，先读这份文件。<br><br>不要修改存档键名 clawdmus。已有存档依赖这个名字。</blockquote>
+<p>迁移到云端，或者周一回来继续开发时，这份笔记也能派上用场。临时想到的支线问题可以用 /btw 提问。走了弯路，可以用 /rewind 回退，省去来回争论。也可以直接告诉 Claude 接下来要做什么。</p>
+<blockquote>/compact 保留有关刻滑和镜头的决定，下一步要制作预告片。</blockquote>
+<p>有时在岔路上走得太远，已经不值得回退了。这时我会舍弃这一版，让 Claude 记下学到的东西，再把最初那段需求写得更好一些，开一个新会话重新开始。</p>
+<h2>让 Claude 定制自己的开发环境</h2>
+<p>如果觉得 Claude Code 还缺一项功能，就描述出来，让它做一个 Mod。终端和桌面端都能使用 Mod。</p>
+<p>我让 Claude 做了 Blast Radius，它会暂停有风险的命令，显示这条命令将改动哪些内容。还做了 Token Weather，给上下文窗口报个天气预报。我知道，前面才说过让它自动压缩就好。不过滑雪前我还是喜欢看看天气。</p>
+<figure><a href="/articles/claude-code-apps/assets/17.png" aria-label="放大查看 · 输入框上方是 Token Weather。三个子 Agent 分头处理雪崩问题，它们的工作过程不会占用主会话的上下文。"><img src="/articles/claude-code-apps/assets/17.png" alt="输入框上方是 Token Weather。三个子 Agent 分头处理雪崩问题，它们的工作过程不会占用主会话的上下文。" width="2047" height="1284" loading="lazy" decoding="async"></a><figcaption>输入框上方是 Token Weather。三个子 Agent 分头处理雪崩问题，它们的工作过程不会占用主会话的上下文。</figcaption></figure>
+<p>重复做的事情，值得自动化。同一个问题纠正了两次，就写一条 lint 规则。漏掉了 Bug，就问问原本应该由哪项检查发现它，让 Claude 在修复时把这项检查也补上。</p>
+<p>如果总是在发同一条提示词，可以设成定时任务，连第一条消息也省了。下面是《Shred The Halls》的夜间巡查任务。</p>
+<blockquote>/schedule 每晚用每名选手分别跑一遍《Shred The Halls》的所有模式。如果有人卡住，或最高分没有保存，就开一个 PR，附上复现步骤和修复方案。没有发现问题就结束。</blockquote>
+<p>Claude 的修复不会次次都对。如果早晨起来看到一个自己不愿合并的 PR，就把 Claude 缺少的信息补进上面的提示词，让它第二天晚上能据此处理。新模型发布时，运行 /doctor prompt-audit，找出配置里可以删掉的过时指令。</p>
+<h3>今晚就可以试一次</h3>
+<p>选一件规模大一些、你一直搁着没做的事。</p>
+<p>用一段话把任务说清楚，要求 Claude 提交一段演示视频，然后去睡觉。第二天早晨，想想你准备发给它的第二条消息是什么。再问 Claude，如果昨天就想独立做到这一步，它还缺哪些条件？</p>
+<figure><a href="/articles/claude-code-apps/assets/18.png" aria-label="放大查看 · 原文附图 · Pangram 对英文原稿的检测结果。"><img src="/articles/claude-code-apps/assets/18.png" alt="原文附图 · Pangram 对英文原稿的检测结果。" width="850" height="294" loading="lazy" decoding="async"></a><figcaption>原文附图 · Pangram 对英文原稿的检测结果。</figcaption></figure>

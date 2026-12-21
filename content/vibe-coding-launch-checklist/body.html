@@ -1,0 +1,60 @@
+<div class="check-tools" hidden><output aria-live="polite">已核对 0 / 50</output><progress max="50" value="0" aria-label="已核对项目"></progress><button type="button">重置</button></div>
+<h2>身份与权限</h2>
+<label class="task"><input type="checkbox" id="check-01"><span><strong>01　身份认证</strong> <small lang="en">Authentication</small><span class="method">在测试环境分别用有效、无效和已停用的账户登录，只有有效账户能进入受保护页面。</span></span></label>
+<label class="task"><input type="checkbox" id="check-02"><span><strong>02　资源权限</strong> <small lang="en">Authorization</small><span class="method">用两名测试用户各建一条私有记录。两人都只能读取和修改自己的记录，服务端也要校验归属。</span></span></label>
+<label class="task"><input type="checkbox" id="check-03"><span><strong>03　角色权限</strong> <small lang="en">Role-based access control</small><span class="method">对照访客、成员和管理员的权限表逐项测试。未获授权的操作在服务端被拒绝，降级后旧权限失效。</span></span></label>
+<label class="task"><input type="checkbox" id="check-04"><span><strong>04　接口访问</strong> <small lang="en">API security</small><span class="method">列出所有对外接口和开放理由。受保护的接口未登录时拒绝请求，公开接口只返回承诺的字段。</span></span></label>
+<h2>接口与输入</h2>
+<label class="task"><input type="checkbox" id="check-05"><span><strong>05　输入校验</strong> <small lang="en">Input validation</small><span class="method">在服务端测试缺失字段、越界值和错误类型，确认无效请求不写入数据库并返回可理解的错误。</span></span></label>
+<label class="task"><input type="checkbox" id="check-06"><span><strong>06　数据库查询</strong> <small lang="en">SQL injection protection</small><span class="method">检查搜索、筛选和排序。查询值通过参数传入，排序字段从允许列表选取，不直接拼接用户输入。</span></span></label>
+<label class="task"><input type="checkbox" id="check-07"><span><strong>07　跨站脚本防护</strong> <small lang="en">XSS protection</small><span class="method">把含尖括号、引号的示例文字保存并回显，确认按文本呈现。富文本使用受维护的清洗库，按输出上下文编码。</span></span></label>
+<label class="task"><input type="checkbox" id="check-08"><span><strong>08　跨站请求防护</strong> <small lang="en">CSRF protection</small><span class="method">采用 Cookie 登录时，检查改变数据的请求有框架防护或令牌校验，缺少必要校验信息的测试请求不得改变状态。</span></span></label>
+<label class="task"><input type="checkbox" id="check-09"><span><strong>09　跨域配置</strong> <small lang="en">CORS configuration</small><span class="method">对照实际前端域名核对允许列表。携带凭据的请求仅允许明确来源，接口授权仍单独执行。</span></span></label>
+<label class="task"><input type="checkbox" id="check-10"><span><strong>10　请求限流</strong> <small lang="en">Rate limiting</small><span class="method">在隔离测试环境降低测试额度，确认登录、短信、模型调用等接口超额后按约定拒绝，并给出恢复时间。</span></span></label>
+<h2>密钥与数据</h2>
+<label class="task"><input type="checkbox" id="check-11"><span><strong>11　密钥管理</strong> <small lang="en">Secret management</small><span class="method">检查浏览器构建产物、代码库和日志，确认没有服务端密钥。核实密钥保管位置、权限范围和轮换负责人。</span></span></label>
+<label class="task"><input type="checkbox" id="check-12"><span><strong>12　环境变量</strong> <small lang="en">Environment variables</small><span class="method">对照测试与生产配置清单，仅检查名称与用途。关键变量缺失时启动失败，各环境使用独立资源。</span></span></label>
+<label class="task"><input type="checkbox" id="check-13"><span><strong>13　数据库权限</strong> <small lang="en">Database permissions</small><span class="method">核对应用账户只拥有业务所需的读写权限。迁移和管理员使用单独身份。</span></span></label>
+<label class="task"><input type="checkbox" id="check-14"><span><strong>14　数据加密</strong> <small lang="en">Data encryption</small><span class="method">列出敏感字段、文件和备份的位置。检查传输与存储加密设置，确认密钥访问权限与数据访问分开管理。</span></span></label>
+<label class="task"><input type="checkbox" id="check-15"><span><strong>15　会话管理</strong> <small lang="en">Session management</small><span class="method">核对退出、超时和撤销后的会话失效。核对会话 Cookie 的 Secure、HttpOnly 和 SameSite 设置。</span></span></label>
+<label class="task"><input type="checkbox" id="check-16"><span><strong>16　密码存储</strong> <small lang="en">Password hashing</small><span class="method">自管密码时检查使用维护中的专用密码哈希库、独立盐及合适的计算成本。排除明文、可逆密码和普通快速哈希。</span></span></label>
+<label class="task"><input type="checkbox" id="check-17"><span><strong>17　依赖检查</strong> <small lang="en">Dependency scanning</small><span class="method">核对锁文件和构建环境的依赖扫描报告。对影响当前版本的高风险项记录修复或缓解证据。</span></span></label>
+<h2>支付与异常</h2>
+<label class="task"><input type="checkbox" id="check-18"><span><strong>18　支付确认</strong> <small lang="en">Payment verification</small><span class="method">用支付沙箱走完成功、取消和待确认流程。仅在服务端核准支付状态、订单、金额和币种后发货，同一订单只履约一次。</span></span></label>
+<label class="task"><input type="checkbox" id="check-19"><span><strong>19　回调处理</strong> <small lang="en">Webhook security</small><span class="method">用供应商测试事件核验签名和重复投递。无效签名不处理，同一事件重送不产生第二次发货或记账。</span></span></label>
+<label class="task"><input type="checkbox" id="check-20"><span><strong>20　异常处理</strong> <small lang="en">Error handling</small><span class="method">在模拟服务中触发超时与保存失败。用户能保留输入并安全重试，界面不显示堆栈或内部配置。</span></span></label>
+<h2>界面体验</h2>
+<label class="task"><input type="checkbox" id="check-21"><span><strong>21　移动端适配</strong> <small lang="en">Mobile responsiveness</small><span class="method">在窄屏、横屏和软键盘弹出时完成主流程。主要按钮可达，正文不被截断，页面无意外横向滚动。</span></span></label>
+<label class="task"><input type="checkbox" id="check-22"><span><strong>22　浏览器兼容</strong> <small lang="en">Cross-browser compatibility</small><span class="method">在目标浏览器与实际使用的应用内浏览器完成登录、填写和提交，记录版本与差异。</span></span></label>
+<label class="task"><input type="checkbox" id="check-23"><span><strong>23　加载反馈</strong> <small lang="en">Loading states</small><span class="method">在慢网下打开详情并提交一次。等待时有明确反馈，重复点击不会产生多份记录，结束后解除等待。</span></span></label>
+<label class="task"><input type="checkbox" id="check-24"><span><strong>24　空状态</strong> <small lang="en">Empty states</small><span class="method">分别检查首次使用、筛选无结果与加载失败。三种场景有不同文案，分别提供创建、清空筛选和重试入口。</span></span></label>
+<label class="task"><input type="checkbox" id="check-25"><span><strong>25　表单反馈</strong> <small lang="en">Form validation</small><span class="method">填写错误再修改。错误定位到具体字段，说明修正方式，保留其它输入，通过后移除错误。</span></span></label>
+<label class="task"><input type="checkbox" id="check-26"><span><strong>26　无障碍</strong> <small lang="en">Accessibility</small><span class="method">仅用键盘完成主路径，确认焦点可见、弹窗可退出。检查输入标签、对比度和读屏提示，不能只靠颜色表达结果。</span></span></label>
+<h2>性能与检索</h2>
+<label class="task"><input type="checkbox" id="check-27"><span><strong>27　代码体积</strong> <small lang="en">Code optimization</small><span class="method">记录生产构建的关键路由大小和主线程耗时。移除未使用模块后在同一设备复测，确认满足项目预算。</span></span></label>
+<label class="task"><input type="checkbox" id="check-28"><span><strong>28　图片资源</strong> <small lang="en">Image optimization</small><span class="method">核对首屏实际下载尺寸与显示尺寸。提供合适的响应式图片，预留宽高，避免图片加载时页面跳动。</span></span></label>
+<label class="task"><input type="checkbox" id="check-29"><span><strong>29　延迟加载</strong> <small lang="en">Lazy loading</small><span class="method">首屏关键图立即请求，屏外重资源接近可见区再加载。慢速滚动时无持续白块。</span></span></label>
+<label class="task"><input type="checkbox" id="check-30"><span><strong>30　缓存策略</strong> <small lang="en">Caching</small><span class="method">检查发布后用户能取得新版本。个人内容不进入共享缓存，切换账号后不会显示上一个人的数据。</span></span></label>
+<label class="task"><input type="checkbox" id="check-31"><span><strong>31　数据库索引</strong> <small lang="en">Database indexing</small><span class="method">用代表性测试数据查看高频查询的执行计划与延迟，确认符合目标，再评估增加索引对写入的影响。</span></span></label>
+<label class="task"><input type="checkbox" id="check-32"><span><strong>32　分页与游标</strong> <small lang="en">Pagination</small><span class="method">在固定数据集上连续翻页、返回和切换筛选。排序稳定，没有重复和遗漏，条件变化后页码归位。</span></span></label>
+<label class="task"><input type="checkbox" id="check-33"><span><strong>33　搜索可见性</strong> <small lang="en">SEO optimization</small><span class="method">公开页有准确的标题、摘要和规范网址。检查索引设置；私有内容必须独立验证访问权限。</span></span></label>
+<h2>测试与监控</h2>
+<label class="task"><input type="checkbox" id="check-34"><span><strong>34　单元测试</strong> <small lang="en">Unit testing</small><span class="method">为关键计算、状态转换和边界条件编写可重复测试，确认正确值及失败分支都被断言。</span></span></label>
+<label class="task"><input type="checkbox" id="check-35"><span><strong>35　集成测试</strong> <small lang="en">Integration testing</small><span class="method">在隔离环境验证接口、数据库及外部服务替身的协作。失败时数据状态与预期一致。</span></span></label>
+<label class="task"><input type="checkbox" id="check-36"><span><strong>36　端到端测试</strong> <small lang="en">End-to-end testing</small><span class="method">用新账户走完注册、完成核心操作、退出和再次登录。重新打开后能找到刚才保存的数据。</span></span></label>
+<label class="task"><input type="checkbox" id="check-37"><span><strong>37　负载测试</strong> <small lang="en">Load testing</small><span class="method">仅在有授权的隔离环境按预期业务量与约定上限测试，核对响应延迟、错误率及恢复时间。</span></span></label>
+<label class="task"><input type="checkbox" id="check-38"><span><strong>38　安全回归</strong> <small lang="en">Security testing</small><span class="method">复核运行环境配置、权限测试和依赖报告。记录未解决风险、负责人和复核日期，未验证的项目保持待查。</span></span></label>
+<label class="task"><input type="checkbox" id="check-39"><span><strong>39　备份恢复</strong> <small lang="en">Database backups</small><span class="method">从最近一次备份恢复到隔离环境，核对记录数量、附件与关键业务数据，记录实际耗时。</span></span></label>
+<label class="task"><input type="checkbox" id="check-40"><span><strong>40　错误日志</strong> <small lang="en">Error logging</small><span class="method">用模拟故障核对请求编号能关联到错误原因，日志不含令牌、密码及不必要的个人数据。</span></span></label>
+<label class="task"><input type="checkbox" id="check-41"><span><strong>41　可用性监测</strong> <small lang="en">Uptime monitoring</small><span class="method">用测试告警验证值班人能收到通知并识别受影响的服务，服务恢复后通知解除。</span></span></label>
+<label class="task"><input type="checkbox" id="check-42"><span><strong>42　性能监测</strong> <small lang="en">Performance monitoring</small><span class="method">核对关键页面和接口的延迟、错误率与版本号。对照发布前基线，确认异常能定位到具体版本。</span></span></label>
+<h2>隐私与发布</h2>
+<label class="task"><input type="checkbox" id="check-43"><span><strong>43　隐私说明</strong> <small lang="en">Privacy policy</small><span class="method">对照实际收集字段、第三方服务、保存期限及用户联系渠道，记录差异，交由相应业务或合规负责人核对。</span></span></label>
+<label class="task"><input type="checkbox" id="check-44"><span><strong>44　服务条款</strong> <small lang="en">Terms of service</small><span class="method">核对产品实际提供的服务、收费、续订和退款流程与用户可见说明一致。保留适用版本和审核记录。</span></span></label>
+<label class="task"><input type="checkbox" id="check-45"><span><strong>45　账户注销</strong> <small lang="en">Account deletion</small><span class="method">使用测试账号申请注销，检查身份确认、撤销会话、数据删除或保留说明与完成通知符合既定流程。</span></span></label>
+<label class="task"><input type="checkbox" id="check-46"><span><strong>46　HTTPS</strong> <small lang="en">HTTPS configuration</small><span class="method">检查正式域名和资源的证书有效性、续期提醒、HTTP 跳转和混合内容告警。</span></span></label>
+<label class="task"><input type="checkbox" id="check-47"><span><strong>47　持续集成与部署</strong> <small lang="en">CI/CD pipeline</small><span class="method">在测试分支验证失败的测试会阻止发布。每个构建产物可追溯到提交、测试结果和版本号。</span></span></label>
+<label class="task"><input type="checkbox" id="check-48"><span><strong>48　预发布环境</strong> <small lang="en">Staging environment</small><span class="method">用隔离的测试账号和测试数据演练发布。确认不会发送真实通知、扣费或写入生产数据。</span></span></label>
+<label class="task"><input type="checkbox" id="check-49"><span><strong>49　版本回滚</strong> <small lang="en">Rollback strategy</small><span class="method">在预发布环境恢复到上一版本，验证数据库结构兼容、核心流程可用，并记录回滚触发条件与负责人。</span></span></label>
+<label class="task"><input type="checkbox" id="check-50"><span><strong>50　灾难恢复</strong> <small lang="en">Disaster recovery</small><span class="method">演练服务不可用时的恢复顺序，核对依赖、备份和联系人。对比实际恢复耗时与可接受的数据丢失窗口。</span></span></label>
+<details class="bibliography"><summary>验收参考</summary><ul><li><a href="https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html">OWASP · 权限</a></li></ul><ul><li><a href="https://docs.stripe.com/webhooks">Stripe · 回调</a></li></ul><ul><li><a href="https://www.w3.org/WAI/test-evaluate/preliminary/">W3C · 无障碍</a></li></ul></details>

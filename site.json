@@ -69,6 +69,100 @@
     "voice-to-essay-prompt": {
       "topic": "AI 写作",
       "summary": "口述时，最值得写的想法可能只是一句顺口带过的话。这条提示词请 AI 找出它，检查推理中的漏洞，再按你的立场和语气写成初稿。"
+    },
+    "ai-infra-learning-route": {
+      "title": "AI Infra 学习路线图",
+      "topic": "AI Infra",
+      "summary": "从一张 GPU 上的算子优化，到多机训练和推理部署。每个阶段都列出了参考课程、动手作业和检验标准。",
+      "related": [
+        "building-persistent-agents"
+      ]
+    },
+    "wechat-2247486746-1": {
+      "title": "Anthropic 如何构建 Claude Research 多智能体系统",
+      "topic": "Agentic Engineering",
+      "summary": "一个研究问题交给几个 Agent 合适？Claude Research 团队复盘了任务分配、并行检索、证据核查和上线后的故障处理。",
+      "related": [
+        "building-persistent-agents",
+        "claude-code-apps"
+      ],
+      "original_author": "Anthropic",
+      "role": "译",
+      "original_url": "https://www.anthropic.com/engineering/multi-agent-research-system"
+    },
+    "wechat-2247489482-1": {
+      "title": "如何围绕用户意图设计 AI 界面",
+      "topic": "AI 产品设计",
+      "summary": "用户还说不清自己想要什么时，界面能做什么？Jakob Nielsen 从意图表达、结果评估和人工接管三个环节讨论 AI 产品的可用性。",
+      "related": [
+        "vibe-coding-launch-checklist"
+      ],
+      "original_author": "Jakob Nielsen",
+      "role": "译",
+      "original_url": "",
+      "original_date": "2026-03-26"
+    },
+    "wechat-2247486974-1": {
+      "title": "Anthropic 如何建立 Agent 评测体系",
+      "topic": "Agent 评测",
+      "summary": "代码、对话、研究和电脑操作需要不同的评分方法。先选一组真实任务，再决定哪些结果交给程序、模型或人工判断。",
+      "related": [
+        "agent-evals-in-production",
+        "wechat-2247486746-1"
+      ],
+      "original_author": "Anthropic",
+      "role": "译介",
+      "original_url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
+    },
+    "building-persistent-agents": {
+      "title": "构建 Persistent Agent",
+      "topic": "Agent Runtime",
+      "summary": "一次运行结束后，Agent 如何继续推进目标？从事件触发、记忆和断点恢复，到用运行轨迹检查行为、限定权限。",
+      "related": [
+        "wechat-2247486746-1",
+        "wechat-2247486974-1"
+      ],
+      "original_author": "Sydney Runkle、Victor Moreira、Harrison Chase、Nathan Drezner",
+      "role": "译",
+      "original_url": "https://www.langchain.com/blog/building-persistent-agents",
+      "original_date": "2026-12-08"
+    },
+    "claude-code-apps": {
+      "title": "我如何用 Claude Code 开发应用",
+      "topic": "Agentic Engineering",
+      "summary": "做一款滑雪游戏时，Addy Osmani 让 Claude 自己试玩、录屏、比较镜头，最后还发现了一个会让玩家丢失成绩的错误。",
+      "related": [
+        "vibe-coding-launch-checklist",
+        "wechat-2247486746-1"
+      ],
+      "original_author": "Addy Osmani",
+      "role": "译",
+      "original_url": "https://x.com/addyosmani/status/2132737146096353512",
+      "original_date": "2026-12-15"
+    },
+    "agent-evals-in-production": {
+      "title": "Agent 评测 95% 通过，为什么用户还在失败？",
+      "topic": "Agent 评测",
+      "summary": "从一次退款失败说起。怎样从线上运行轨迹里找出漏测的错误，判断哪些值得写进测试集，再检查评分器本身是否可靠。",
+      "related": [
+        "wechat-2247486974-1",
+        "building-persistent-agents"
+      ],
+      "original_author": "anshul（@luhsnaa）",
+      "role": "译",
+      "original_url": "https://x.com/luhsnaa/status/2116919712156430385"
+    },
+    "vibe-coding-launch-checklist": {
+      "title": "Vibe Coding 产品上线前的 50 项验收",
+      "topic": "Agentic Engineering",
+      "summary": "身份权限、支付回调、数据恢复，哪些环节还没验过？按 Shannu 的 50 项清单逐一补充测试方法，勾选进度保存在当前浏览器。",
+      "related": [
+        "claude-code-apps",
+        "wechat-2247489482-1"
+      ],
+      "original_author": "Shannu",
+      "role": "整理与补充",
+      "original_url": "https://x.com/shannnu_18/status/2132807069547868490"
     }
   }
 }

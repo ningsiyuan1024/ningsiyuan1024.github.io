@@ -28,7 +28,12 @@ def verify():
         html=(folder/'index.html').read_text()
         assert f'<link rel="canonical" href="{url}">' in html
         data=json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>',html).group(1))
-        assert data['url'].rstrip('/')==url.rstrip('/') and data['author']['name']=='Sylan'
+        assert data['url'].rstrip('/')==url.rstrip('/')
+        note = config['articles'].get(folder.name, {})
+        if note.get('role') == '译':
+            assert data['author']['name'] == note['original_author'] and data['translator']['name'] == 'Sylan'
+        else:
+            assert data['author']['name']=='Sylan'
         assert html.count('<h1>')==1 and (folder/'index.txt').stat().st_size>0
         for anchor in re.findall(r'href="#([^"]+)"',html):
             assert f'id="{anchor}"' in html, (url,anchor)

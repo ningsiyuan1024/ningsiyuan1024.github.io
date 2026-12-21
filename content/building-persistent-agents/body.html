@@ -1,0 +1,219 @@
+<h3>原文要点</h3>
+<ul><li>一次运行会结束，目标仍需推进。事件触发后，Agent 会被唤醒，并接续上次的工作。</li><li>用户即使关掉网页，任务也会继续。稍后从另一端连回来，可以先补齐进度，再接上实时更新。</li><li>只看最后一条回复，会漏掉 Agent 做的大多数事。评测也要覆盖中间步骤和多轮交互。</li><li>每次运行都有权限范围明确的身份、隔离的凭据和可强制执行的规则，Agent 才能在无人值守时执行任务。</li></ul>
+<p>过去几年，开发 Agent 的大部分工作集中在一件事上：让模型完成指定任务，并达到基本要求。现在，模型和 harness 已经发展到可以让 Agent 做更多的事：从处理一次性任务，走向更长远、更大的目标。</p>
+<p>我们定义了 Persistent Agent 的 4 个特征：</p>
+<ul><li><strong>持续推进目标。</strong> 一次运行会结束，目标仍需推进。</li><li><strong>始终在线。</strong> 由事件唤醒，从上次中断的位置继续执行。</li><li><strong>越用越好。</strong> 从过去的运行中积累经验。</li><li><strong>支持多人多端。</strong> 直接在个人和团队平时使用的系统里工作。</li></ul>
+<p>开发 Agent 最难的始终是让它按预期行事。Persistent Agent 的自主性更强。预先规定每一步操作，会削弱这种自主性。我们可以从三个角度看它的行为：</p>
+<ul><li><strong>设计行为。</strong> 怎样让 Agent 在没有逐步指令的情况下也能推进工作？这需要管理上下文的 harness，以及可靠的运行时基础设施。</li><li><strong>观察行为。</strong> 工作大多发生在后台，怎样判断 Agent 是否在改进？可以通过 trace、eval 和 Agent 辅助分析来跟踪。</li><li><strong>治理行为。</strong> Agent 代表不同的人工作时，怎样约束它的操作权限？这需要系统按明确的规则强制执行权限与边界。</li></ul>
+<h2>Agent 如何演进到这一步</h2>
+<p>ChatGPT 发布四年来，LLM 的能力有过几次明显跃升，每一次都扩展了人们能交给它的工作。</p>
+<figure><a href="/articles/building-persistent-agents/assets/figure-8.jpg" aria-label="放大查看 · 从 LLM、工具调用、推理模型、编程 Agent 到 Persistent Agent 的能力演进。"><img src="/articles/building-persistent-agents/assets/figure-8.jpg" alt="从 LLM、工具调用、推理模型、编程 Agent 到 Persistent Agent 的能力演进。" width="1200" height="675" loading="lazy" decoding="async"></a><figcaption>从 LLM、工具调用、推理模型、编程 Agent 到 Persistent Agent 的能力演进。</figcaption></figure>
+<p>以下几次变化值得关注。</p>
+<ul><li>LLM 能生成文本和代码，由此催生了许多新应用。</li><li>工具调用让模型可以通过函数调用 API 和外部服务，在现实中执行操作。</li><li>推理模型让 Agent 得以处理时间更长、难度更高的任务。</li><li>编程是第一个能让 Agent 稳定完成复杂任务的垂直领域。后来，做其他领域 Agent 的团队也借用了同样的 harness 设计。</li><li>Persistent Agent 把这些能力结合起来，可以主动做事，在更长的时间里持续推进一个目标。</li></ul>
+<h3>Persistent Agent 的典型产品形态</h3>
+<p>通用个人与办公 Agent</p>
+<ul><li>○ OpenClaw 是这一类里最早广为人知的 Agent。这个开源项目让全天在线、主动工作的个人 Agent 受到关注。它在笔记本电脑上本地运行，搭建需要一点技术，因此在开发者中尤其流行。</li><li>○ 面向消费者的个人 Agent。 Meta 的 Muse、Instinct 等较新的个人 Agent，能替用户下单、预约，因此受到欢迎。它们也依赖持久记忆，在使用中较快了解用户的偏好。</li><li>○ 办公队友。 大型 AI 实验室也推出了部署在云端、全天在线的 Agent，主要做知识工作，例如 Claude Duet、OpenAI Dots 和 xAI 的 Grok Bot。它们和个人 Agent 类似，所服务的是业务目标。</li></ul>
+<p>LangChain 的许多内部 Agent 也属于这一类</p>
+<ul><li>○ 销售 Agent GTM Agent 会跟进新线索和邮件回复，发每日简报，起草销售外联邮件。它可以在 Slack 和我们定制界面之间顺畅切换。专用界面把 CRM 等数据与邮件、电话等沟通渠道放在同一个销售工作台里。</li><li>○ LangSmith Engine 是用来改进 Agent 的 Agent。你先描述希望自己的 Agent 达成什么结果，例如在无须转人工的情况下完成预订。Engine 会帮你选一个能从 trace 中衡量这个结果的指标，再持续分析生产环境中的 trace，把改进机会归到各个目标下，并写出具体的修改建议，帮助团队更快提高 Agent 的质量。</li></ul>
+<p>面向特定行业和业务的企业 Agent</p>
+<ul><li>○ Actively 为销售团队开发全天在线的 Agent。它们会研究客户账号、起草销售外联内容，交给销售代表审批。较新的这类 Agent 叫作 motion，每个 motion 专做一类工作，比如面向许多客户账号开展主动外联。这样就能把各账号积累的经验汇总起来，用于持续改进。</li><li>○ Harmonic 帮风投机构发现创业公司。它开发的深度研究 Agent 叫 Scouts，可以自己设定下次运行的时间，主动把研究发现推给用户。</li><li>○ Hone 开发了一类叫 Engines 的 Persistent Agent。把“提高客户留存率”这样的结果目标交给它，它会自行熟悉公司的系统、接入相关团队，再花数周甚至数月推进这个目标。</li></ul>
+<h2>如何定义 Persistent Agent</h2>
+<p>我们看到四项能力逐渐成为 Persistent Agent 的标志。前几代 Agent 已经用上了其中不少能力。把这四项放在同一套系统里，Agent 就能更自主地工作。</p>
+<h3>1. 围绕目标工作</h3>
+<p>多数 Agent 处理一次性任务，完成后即停止。Persistent Agent 面向更长远的目标。从任务走向目标，有两点变化：</p>
+<ul><li>目标说明要取得什么结果，给实现结果的办法留出空间。</li><li>目标是一项需要持续负责的事，单个任务做完也要接着推进。</li></ul>
+<p>例如，“写完这篇文章”是一个一次性任务，“让博客有更多读者”才是一项目标。为此，Agent 得自己判断该做哪些事，比如选题、写文章、回复评论。</p>
+<p>要达成一个结果，Agent 得能衡量进展，停滞时也能自行调整。最好明确一个可衡量的目标值，再给出 Agent 能持续跟踪的指标。拿博客来说，可以定下“今年读者增长 50%”，用浏览量和分享次数来追踪。</p>
+<figure><a href="/articles/building-persistent-agents/assets/figure-21.jpg" aria-label="放大查看 · 「写完这篇文章」有明确终点；「让博客读者变多」需要不断选题、发稿和回复。"><img src="/articles/building-persistent-agents/assets/figure-21.jpg" alt="「写完这篇文章」有明确终点；「让博客读者变多」需要不断选题、发稿和回复。" width="1200" height="675" loading="lazy" decoding="async"></a><figcaption>「写完这篇文章」有明确终点；「让博客读者变多」需要不断选题、发稿和回复。</figcaption></figure>
+<p class="citation"><a href="https://hone.com/blog/introducing-engines/">Hone Engines 案例</a></p>
+<p class="citation"><a href="https://www.langchain.com/blog/goal-oriented-agent-improvement-langsmith-engine">LangSmith Engine 的目标导向改进案例</a></p>
+<h4>怎样设定目标</h4>
+<p>Agent 得掌握合适的上下文，才能决定为目标做哪些事，并实际把它们做完。比如，希望它给销售团队带来更多潜在商机，它要懂得怎样开展外联、怎样写有效的邮件。提炼这些上下文很难。行业经验往往只在同事脑子里，或者散在文档、Slack 消息和邮件里。需要反复迭代，才能将这些经验转化为 Agent 可用的知识：Agent 写一封邮件，你改一遍，它下次就该记住你的偏好。</p>
+<p class="citation"><a href="https://www.actively.ai/">Actively 案例</a></p>
+<figure><a href="/articles/building-persistent-agents/assets/figure-30.jpg" aria-label="放大查看 · 从每个账户一个 Agent，改为以外联等工作类型配置 Agent，让经验在账户之间共享。"><img src="/articles/building-persistent-agents/assets/figure-30.jpg" alt="从每个账户一个 Agent，改为以外联等工作类型配置 Agent，让经验在账户之间共享。" width="1200" height="675" loading="lazy" decoding="async"></a><figcaption>从每个账户一个 Agent，改为以外联等工作类型配置 Agent，让经验在账户之间共享。</figcaption></figure>
+<h4>怎样让行为与目标对齐</h4>
+<p>让 Agent 放手去做，有个难题。模型，尤其是前沿模型，容易钻奖励机制的空子（reward hacking），用你料不到的办法在表面上达成目标。经典例子是，让它“消除代码库里的所有 bug”，它干脆删掉整个代码库，因为“没代码，就没 bug”。</p>
+<p>对齐问题离解决还很远，不过可以从几个方向入手：</p>
+<ul><li>提高模型自身的对齐程度。这部分工作由模型实验室在训练时完成。</li><li>提高可观测性，跟踪 Agent 的行为，尽早发现它有没有钻空子。</li><li>做好治理，从系统层面限制 Agent 能采取的操作，例如禁止删除代码库。</li></ul>
+<p>后文会详谈可观测性和治理。</p>
+<h3>2. 始终在线</h3>
+<p>最初的 Agent 是聊天机器人，用户发来消息才运行。2025 年初，我们介绍过 ambient agent。这类 Agent 可以响应事件，也可以按时运行，无须等人发来 prompt。Persistent Agent 更进一步，可以自己安排工作，判断哪些事件值得响应、接下来该做什么，持续推进目标。</p>
+<p class="citation"><a href="https://docs.langchain.com/langsmith/engine">LangSmith Engine 的全天候运行案例</a></p>
+<p>始终在线有三个条件：</p>
+<ul><li><strong>事件驱动。</strong> 现实中有事发生，或到了设定的时间，Agent 就开始工作，无须等人发提示。</li><li><strong>随时找得到。</strong> Agent 执行后台任务时，用户仍然可以联系它，并调整任务方向。</li><li><strong>主动跟进。</strong> Agent 会安排下一次检查，即使外部没有动静，也会继续推进目标。</li></ul>
+<h4>事件驱动</h4>
+<p>始终在线的第一个条件是事件驱动。除了人工发来 prompt，现实中发生的事件和定时任务都能唤醒 Agent。Anthropic 把这类 Agent 称为 always-on agent，因为它们能实时响应外部事件。下图展示了三类触发来源。</p>
+<figure><a href="/articles/building-persistent-agents/assets/figure-46.jpg" aria-label="放大查看 · 事件触发、开发者定时和 Agent 自行调度。"><img src="/articles/building-persistent-agents/assets/figure-46.jpg" alt="事件触发、开发者定时和 Agent 自行调度。" width="1200" height="675" loading="lazy" decoding="async"></a><figcaption>事件触发、开发者定时和 Agent 自行调度。</figcaption></figure>
+<p>这三种触发来源分别是：</p>
+<ul><li><strong>外部事件。</strong> Agent 接入的系统有事发生时触发，例如 GitHub 有更新，或邮箱、Slack 收到新消息。</li></ul>
+<p class="citation"><a href="https://www.youtube.com/watch?v=ID6SE3eY3PY">GTM Agent 的事件触发案例</a></p>
+<ul><li><strong>开发者定时。</strong> 开发者提前设定时间表，任务按固定节奏触发。</li></ul>
+<p class="citation"><a href="https://www.youtube.com/watch?v=ID6SE3eY3PY">GTM Agent 的固定调度案例</a></p>
+<ul><li><strong>Agent 自己定时。</strong> Agent 用工具给自己的后续工作安排时间，持续推进目标，也能根据反馈调整，比如改变报告发送的频率。Agent 自己决定何时跟进，就是下文要说的主动性。</li></ul>
+<p class="citation"><a href="https://www.langchain.com/blog/customers-harmonic">Harmonic Scout 的自行调度案例 · Scout · schedules itself</a></p>
+<h4>高可用性</h4>
+<p>一个 Persistent Agent 往往同时做几件事来推进同一个目标。如果 Agent 必须等一项任务结束才能回应用户，交互就会受到影响。高可用性意味着 Agent 在执行后台任务时，仍然可以及时回应用户。</p>
+<p>DeepSeek 把这一特征叫作 being productive，并用在它称为 Super-agents 的 Persistent Agent 上。它把 Agent 分成两部分：负责与用户沟通的编排器，以及在后台执行任务的 worker。编排器无须等后台任务结束，所以用户可以随时交给它新工作，也可以在执行中调整方向。可用性还取决于用户能通过哪些渠道联系 Agent，下文会在多端交互部分再谈。</p>
+<p class="citation"><a href="https://www.youtube.com/watch?v=ID6SE3eY3PY">GTM Agent 的实时交互案例</a></p>
+<h4>主动跟进</h4>
+<p>主动型 Agent 会安排下一次运行，让目标继续向前。这建立在上文的 Agent 自主调度之上。Persistent Agent 通常通过两种机制实现：</p>
+<ul><li><strong>心跳（heartbeat）。</strong> 一种固定间隔唤醒的调度。指令比较通用，例如继续检查并推进当前目标。</li></ul>
+<p class="citation"><a href="https://github.com/openclaw/openclaw/blob/main/docs/gateway/heartbeat.md">OpenClaw 的心跳机制</a></p>
+<ul><li><strong>调度器。</strong> 允许 Agent 为某件具体的事安排下次运行，无须受固定日程限制。这种自行调度的能力，让 Persistent Agent 能给自己安排工作，也让它区别于 ambient agent。</li></ul>
+<h3>3. 持续学习与改进</h3>
+<p>让 Persistent Agent 能持续学习和改进的基础能力，是记忆。Agent 的记忆跟人的记忆很像，本质上都是逐渐学来的信息。人会在类似情境中运用以往的经验。Agent 也可以把一次会话里学到的东西存起来，供后续会话使用。</p>
+<p>记忆之所以重要，是因为如何推进目标，往往需要用到记忆里保存的关键上下文。记忆越有用，Agent 达成目标就越快。</p>
+<p>想想刚入职的同事。我们希望同事越做越熟，他们会从几类信号中学习，Agent 也一样。</p>
+<ul><li><strong>已有知识。</strong> 给 Agent 一个起点，比如新同事第一周读到的入职手册。</li><li><strong>工作反馈。</strong> 例如主管给初稿或 pull request 留下的意见。</li><li><strong>工作结果。</strong> 通常要过一段时间才看得出来，例如参与的一次发布最终有没有达标。</li><li><strong>工作中的新发现。</strong> 例如弄清每个客户账号由哪位同事负责。</li></ul>
+<p>下图展示了这些记忆如何进入日常执行。</p>
+<figure><a href="/articles/building-persistent-agents/assets/figure-76.jpg" aria-label="放大查看 · Agent 从初始知识出发，在执行中吸收反馈、结果和新发现，再用于后续运行。"><img src="/articles/building-persistent-agents/assets/figure-76.jpg" alt="Agent 从初始知识出发，在执行中吸收反馈、结果和新发现，再用于后续运行。" width="1200" height="675" loading="lazy" decoding="async"></a><figcaption>Agent 从初始知识出发，在执行中吸收反馈、结果和新发现，再用于后续运行。</figcaption></figure>
+<p class="citation"><a href="https://www.youtube.com/watch?v=ID6SE3eY3PY">GTM Agent 案例｜已有知识、反馈、结果和工作中的新发现</a></p>
+<h3>记忆基础设施</h3>
+<p>把记忆存起来相对简单，通常一个文件就够。模型擅长读写文件，人也方便检查和审计。难的是记忆越来越多以后，还能派上用场。要判断什么值得留，也要清理过时或相互矛盾的条目。</p>
+<p>一种办法叫 dreaming：定时在后台读取 Agent 最近的 trace，在下一次运行前更新记忆。GTM Agent 每周会把各个销售代表的风格笔记归并精简一次。Dreaming 本身也能用 Persistent Agent 的基础能力来实现。开发者设好时间表，定时触发，让 Agent 把这件事纳入推进目标的日常工作，并从中改进。</p>
+<h3>4. 支持多人多端</h3>
+<p>Persistent Agent 可以像队友一样工作。为此，它既要能加入多人协作，也要能出现在团队平时使用的各个平台上。</p>
+<h4>多人协作</h4>
+<p>支持多人协作的 Agent，可以在同一个会话中被不同的人调用。LangChain 内部的 Agent 都支持这一点，既能在 Slack 私信里联系，也能加入多人频道。让 Agent 出现在人们已经工作的地方很有用。对很多人来说，大量工作本来就是在这样的团队环境里完成的。</p>
+<p>多人权限不好管，因为同一个会话中的每条消息都可能来自不同的人。Agent 需要根据事情的上下文和对话参与者，判断当时可以使用哪些工具和凭据。</p>
+<p class="citation"><a href="https://www.youtube.com/watch?v=ID6SE3eY3PY">GTM Agent 的多人使用场景</a></p>
+<h4>多端交互</h4>
+<p>支持多端的 Agent，可以从不同地方联系到，也能在不同地方回复。不同的工作，适合在不同的平台上处理。</p>
+<p class="citation"><a href="https://www.langchain.com/blog/components-building-company-harness">我们的 GTM Agent 做了一个专用审核界面 · built a custom review UI</a></p>
+<p>多端交互难在各端的功能不同，用户期待也不同。例如，在 Slack 用户习惯收发消息和文件，在邮件里则会直接编辑 Agent 生成的内容。要让工作在一端开始、换一端继续，Agent 的状态就要独立于各个入口。这带来一个架构问题：怎样让持久状态与客户端彻底解耦？我们会在下文的基础设施部分讨论。</p>
+<h3>四项特征怎样配合</h3>
+<p>在实际系统里，这四项特征会互相支撑。</p>
+<ul><li>围绕目标工作的 Agent 需要支持事件触发，才能在两次交互之间自动恢复运行，持续推进目标。</li><li>要持续对齐目标，Agent 需要持续改进。Actively 的例子说明，用户反馈既能帮助 Agent 推进目标，也能让它及时校准方向。</li><li>多端支持会让 Agent 更像是一直在线。前提是，人们无论从哪一端联系它，体验都一致。</li></ul>
+<p>构建具备这些特征的 Persistent Agent，需要一个平台来设计预期行为、观察实际行为，并约束可执行的操作。接下来三节将分别介绍 LangSmith 如何支持这三个环节。</p>
+<h2>如何设计 Agent 的行为</h2>
+<p>设计 Agent 的行为，要考虑两个层面。核心 harness 决定 Agent 启动之后怎么行动，例如怎样响应请求、怎样管理上下文。外围的基础设施则在系统层面决定，什么会触发 Agent，以及触发后怎么运行。</p>
+<p>早期的聊天 Agent 从对话里启动，通常只调用一到几次 LLM，基础设施相对简单，技术难点大多集中在 harness。Persistent Agent 可以在不同端被唤起，也可以由事件触发，单项工作的时间跨度也更长。到了这个阶段，基础设施和 harness 一样重要。</p>
+<p>可以把这两层想成医生和医院。Harness 连同它运行的模型像医生，负责诊疗本身。好的医生会综合看病史，从此前的治疗结果中学习，和不同科室一起拟定复杂的治疗方案，在做高风险操作之前征得患者同意。</p>
+<p>医生再出色，也无法独自维持整套诊疗体系。医院需要一套机制负责日常运营：前台登记就诊和预约复诊，分诊台把急症排到常规体检前面，病历在设备故障或等三天审批的情况下还能留下每一步记录，监护设备让相关人员随时了解病情。对 Agent 来说，这套机制就是运行时。</p>
+<p>医院也为医生配齐工作所需的设备与设施，从听诊器、X 光机到手术室。Agent 也需要自己的工作环境，包括沙箱、连接和文件系统。运行时和工作环境合起来，就是基础设施。医院把这些都集中在一起，LangSmith Managed Agents 为 Persistent Agent 做的是同一件事，把 harness 和基础设施集成到一个产品里。下面从 harness 开始，逐层展开。</p>
+<figure><a href="/articles/building-persistent-agents/assets/figure-109.jpg" aria-label="放大查看 · Persistent Agent 的架构分层：harness、运行时与工作环境。"><img src="/articles/building-persistent-agents/assets/figure-109.jpg" alt="Persistent Agent 的架构分层：harness、运行时与工作环境。" width="1200" height="675" loading="lazy" decoding="async"></a><figcaption>Persistent Agent 的架构分层：harness、运行时与工作环境。</figcaption></figure>
+<h3>Harness</h3>
+<p>一个 Agent 可以看成模型加上 harness。Harness 要在该用的时候，把该用的上下文交给模型，使模型能够可靠地完成指定任务。</p>
+<p>很长一段时间，上下文工程难做，是因为模型的上下文窗口比较小。即使 Agent 只做很有限的一类任务，要把所需的上下文放进窗口也不容易。</p>
+<p>Persistent Agent 带来了新的上下文工程问题。这一节会介绍 Deep Agents，它是我们为这类 Agent 做的开源 harness。它最擅长按当前任务的需要，及时组织相关上下文。</p>
+<figure><a href="/articles/building-persistent-agents/assets/figure-114.jpg" aria-label="放大查看 · Deep Agents harness 的上下文管理能力。"><img src="/articles/building-persistent-agents/assets/figure-114.jpg" alt="Deep Agents harness 的上下文管理能力。" width="1200" height="675" loading="lazy" decoding="async"></a><figcaption>Deep Agents harness 的上下文管理能力。</figcaption></figure>
+<h4>围绕目标工作</h4>
+<p>Persistent Agent 可能要花几小时甚至几天推进一个目标，上下文很快就超过一个窗口能装下的范围。Deep Agents 有两种处理办法：</p>
+<ul><li>会话接近窗口上限时，压缩成摘要。</li><li>较大的工具输入或输出转存到文件系统，Agent 可以按需读取。</li></ul>
+<p>围绕目标工作的 Agent 自主性很强。为推进跨团队的目标，它要通过工具和 API 接入不同系统，还要从广泛的知识来源和以 Skill 保存的操作手册中找信息。一个任务可能涉及许多工具、Skill、知识和数据源，一次性加载会超出上下文窗口的容量。渐进式加载（progressive disclosure）的做法是，先把每项工具、Skill 的简介给 Agent 看，任务用到了，再加载完整材料或调用工具。</p>
+<p>渐进式加载（progressive disclosure）是先给 Agent 看资源简介，用到时再加载全部内容。Skill 和工具搜索都可以这样做 · Skills · Tool search</p>
+<p>前面提到，Agent 越能自主推进目标，行为越难对齐。Deep Agents 提供 middleware，让你可以在 Agent 循环的任意位置接入按明确规则执行的检查，或加上业务所需的护栏。由此，Agent 在运行时也能受到约束。</p>
+<h4>始终在线</h4>
+<p>Persistent Agent 能主动做事，一项核心能力是能够自主安排工作与后续运行。Deep Agent 可以配备相应的工具，给后续工作自行排期。</p>
+<p>始终在线也意味着 Agent 能在处理任务期间继续响应用户。Deep Agents 支持异步子 Agent，负责编排的 Agent 可以把任务交给后台继续做，自己照常回应用户。</p>
+<figure><a href="/articles/building-persistent-agents/assets/figure-126.jpg" aria-label="放大查看 · 编排 Agent 将工作交给异步 子 Agent，在后台任务进行时仍可响应用户。"><img src="/articles/building-persistent-agents/assets/figure-126.jpg" alt="编排 Agent 将工作交给异步 子 Agent，在后台任务进行时仍可响应用户。" width="1200" height="675" loading="lazy" decoding="async"></a><figcaption>编排 Agent 将工作交给异步 子 Agent，在后台任务进行时仍可响应用户。</figcaption></figure>
+<h4>持续学习与改进</h4>
+<p>Persistent Agent 应随持续运行而逐步改进。Deep Agents 把记忆存成虚拟文件系统里的文件，Agent 工作时可以随时读写。</p>
+<p>记忆按共享范围分层：</p>
+<ul><li><strong>用户记忆。</strong> 保存个人偏好，比如希望报告用什么格式。各用户的记忆相互隔离。</li><li><strong>Agent 记忆。</strong> 所有使用者共享。Agent 每聊一次，都能积累与自己工作有关的经验。</li><li><strong>组织记忆。</strong> 例如公司制度，通常为只读，可以在不同 Agent 之间共享。</li></ul>
+<p>Deep Agents 原生支持记忆。既可以在 system prompt 里预先加载，也可以从虚拟文件系统按需读取。</p>
+<p>支持多人多端</p>
+<p>Persistent Agent 在 Slack、邮件等不同入口供很多人使用。每次运行可能由不同的人发起，各自的权限和数据源也不同，harness 必须及时把合适的上下文备好。在 Deep Agents 中，middleware 可以在会话进行时重新配置 prompt、工具和 Skill。即使中途权限发生变化，Agent 能访问的，也只限当前用户获准访问的资源。</p>
+<p>流式传输让各端保持一致的交互体验。Agent 工作时，harness 会以结构化事件的形式发出 token、工具调用、状态变化和子 Agent 的进度。任何客户端都能订阅同一会话的事件流。你可以从 Slack 交代任务，也可以在它运行时到 Web 应用里实时看进度。</p>
+<h3>运行时</h3>
+<p>我们做了 LangSmith Agent Server，作为 Persistent Agent 的运行时。还是拿医院来说，harness 是医生，Agent Server 负责医院的运转。API 像登记就诊的前台，调度像替患者预约复诊，队列像分诊台，让急症优先。持久执行像病历，遇到故障或长时间等待也留得住每一步。流式传输则像随时能查看的监护设备。</p>
+<p>以下几项运行时能力，对 Persistent Agent 尤其重要。</p>
+<figure><a href="/articles/building-persistent-agents/assets/figure-138.jpg" aria-label="放大查看 · LangSmith Agent Server 为 Agent 提供 API、调度、队列、持久执行和流式传输。"><img src="/articles/building-persistent-agents/assets/figure-138.jpg" alt="LangSmith Agent Server 为 Agent 提供 API、调度、队列、持久执行和流式传输。" width="1200" height="748" loading="lazy" decoding="async"></a><figcaption>LangSmith Agent Server 为 Agent 提供 API、调度、队列、持久执行和流式传输。</figcaption></figure>
+<h4>Agent Server API</h4>
+<p>Agent Server 像医院前台一样，始终对外开放。任何前端、渠道或事件都能经由 API 新建会话（thread），发起该会话中的一次运行，哪怕 Agent 当时没有任务在做。</p>
+<p>调用方可以为交互式聊天发起实时运行，也可以启动后台任务，让请求立即返回，由服务端异步做完。Slack 收到消息、GitHub 发来 webhook、子 Agent 完成任务，都能通过同一个 API 在对应会话里启动后续工作。</p>
+<h4>调度</h4>
+<p>Persistent Agent 在无人发起请求时，也需要能被自动唤醒。Agent Server 内置 cron 调度 API，可以周期性地触发运行，也能让 Agent 自行安排跟进。每次定时运行既可以开一个新会话，也可以沿用旧会话，使每天执行的检查还记得昨天发现了什么。</p>
+<h4>排队与中途调整</h4>
+<p>当 Persistent Agent 同时在几端为多人服务，后台定时任务也会不断触发，多个入口会同时提交任务。队列的作用是安排先后。Agent Server 可以为每次运行设定优先级，即使流量突然升高，交互式聊天这类紧急请求也能排在定时作业等后台工作之前。</p>
+<p>用户有时会在 Agent 尚未做完时追发消息。Agent Server 用 double texting 机制处理这种情况：默认让新消息排队，也可以配置为中断当前运行。Server 负责可靠地管理队列，harness 决定接到消息后怎么回应。</p>
+<figure><a href="/articles/building-persistent-agents/assets/figure-147.jpg" aria-label="放大查看 · 通过队列处理并发运行及任务进行期间收到的新消息。"><img src="/articles/building-persistent-agents/assets/figure-147.jpg" alt="通过队列处理并发运行及任务进行期间收到的新消息。" width="1200" height="675" loading="lazy" decoding="async"></a><figcaption>通过队列处理并发运行及任务进行期间收到的新消息。</figcaption></figure>
+<h4>持久执行与状态</h4>
+<p>一个 Agent 连续几天推进目标，中途可能遇到服务崩溃或重新部署。Agent Server 把持久执行内置到运行时，采用了 Temporal 等工作流引擎用来处理长时后台任务的同一种模式。它在运行进程之外保存进度和待审批事项。运行机器宕机时，另一台会从上次保存的位置接手，重试也设有上限，防止反复失败的任务一直跑下去。</p>
+<p>等人审批也一样。Agent 暂停时只保留持久化状态，等待期间不占用算力。过几小时甚至几天，审批决定来了，再接着做。</p>
+<figure><a href="/articles/building-persistent-agents/assets/figure-151.jpg" aria-label="放大查看 · 持久执行保存进度，支持恢复运行及长时间等待审批。"><img src="/articles/building-persistent-agents/assets/figure-151.jpg" alt="持久执行保存进度，支持恢复运行及长时间等待审批。" width="1200" height="675" loading="lazy" decoding="async"></a><figcaption>持久执行保存进度，支持恢复运行及长时间等待审批。</figcaption></figure>
+<h4>流式传输</h4>
+<p>Persistent Agent 的流式传输要与执行分开。有人可能在电脑上发起任务，关掉标签页，十分钟后换手机看，同事也可能同时查看同一个会话。Agent Server 不把运行绑定在任意一端的连接上。客户端掉线，任务会继续执行。从任意端重新连上时，可以先从已保存的会话状态和近期事件补齐进度，再接上实时更新。</p>
+<h3>LangSmith Managed Agents</h3>
+<p>Deep Agents 提供管理上下文的 harness，Agent Server 负责让 Agent 一直可用，故障后接得上，中途也能接收调整。两者提供调度、记忆，也能接入团队原本就在用的工作渠道。</p>
+<p>LangSmith Managed Agents 把 Deep Agents harness 和 Agent Server 运行时集成到同一个产品中，并内置了 Persistent Agent 需要的上层组件。</p>
+<p>沿用医院的比喻，Managed Agents 就是医院本身。除了医生和运营体系，医院还有设备与场地，比如做检查和高风险操作时需要有安全隔离的手术室。对 Agent 来说，这些设施就是工作环境，包括沙箱、连接和文件系统。</p>
+<p>所有内容都放在同一个项目目录里，接入和样板配置由 Managed Agents 处理，你可以专心实现 Agent 的业务功能。指令和 Skill 仍然用普通 Markdown 文件维护，分别存放在 instructions.md 和 skills/，与编写自定义工具、子 Agent 或业务逻辑的 Python、TypeScript 代码放在一起。懂业务流程的人也能和工程师一起改。</p>
+<figure><a href="/articles/building-persistent-agents/assets/figure-159.jpg" aria-label="放大查看 · Managed Agents 项目中，指令、Skill、自定义代码和基础设施配置放在同一目录。"><img src="/articles/building-persistent-agents/assets/figure-159.jpg" alt="Managed Agents 项目中，指令、Skill、自定义代码和基础设施配置放在同一目录。" width="1200" height="680" loading="lazy" decoding="async"></a><figcaption>Managed Agents 项目中，指令、Skill、自定义代码和基础设施配置放在同一目录。</figcaption></figure>
+<p>Harness 和基础设施集成以后，还能支持一些必须靠两层配合的功能。</p>
+<h4>渠道（Channels）</h4>
+<p>Persistent Agent 得出现在团队已经工作的地方。把它接到一款消息应用里，通常要写不少衔接代码，包括验证入站 webhook、把每段对话对应到 Agent 的会话、辨认发消息的是谁，再把回复送回原处。</p>
+<p>Channel 可以代为处理这些事。可以直接用 Slack 等现成的集成，也可以给任何能发 webhook 的服务配置自定义渠道。消息会自动开启或接续相应会话，回复会回到原对话。同一个人在任务中途追发消息，会在 Agent 下一次调用模型时影响当前运行。团队里其他人发来的消息则依次排队。</p>
+<h4>连接（Connections）</h4>
+<p>整个团队共用一个 Persistent Agent 时，统一用一把 API key 很快就会遇到问题。要么大家能看到彼此的私有数据，要么你得配齐一整套 OAuth 后端，包括回调路由、令牌保存与刷新、登录界面，才能安全地代表各用户执行操作。</p>
+<p>Connection 可以代办这套接入，把 Agent 连到 GitHub、Notion 或远程 MCP Server 等外部服务。凭据保存在 LangSmith，不写进代码库。有两种归属方式：</p>
+<ul><li><strong>归 Agent。</strong> 团队共用的工具使用同一把密钥，或同一个服务账号。</li><li><strong>归用户。</strong> 自动使用发起本次运行的人自己的凭据，Alice 只看得到 Alice 的文档，Bob 只看得到 Bob 的。</li></ul>
+<p>要接入 OAuth 服务时，Managed Agents 会自动处理整个授权流程。如果有同事还没连接账号，Agent 会先暂停运行，再向该用户发送授权链接。Slack 和 LangSmith Studio 都内置了这个流程，用户授权后，Agent 会从中断处恢复运行。</p>
+<h4>固定调度与自主调度</h4>
+<p>始终在线的 Agent 一方面要能做例行工作，另一方面要能主动跟进。Managed Agents 在 Agent Server 的调度 API 之上，支持在项目目录里声明固定的周期任务，比如工作日晨报或夜间清理。部署时它会自动配置这些任务。</p>
+<p>Managed Agents 还提供运行时调度 API runtime.schedules，可以封装成工具。Agent 就能在对话过程中设定一次性或周期性任务，用来发提醒或查进度。因为调度会与渠道和调用者身份关联，从 Slack 会话设定的调度会自动沿用这两项信息，到时代表那位用户运行，并把后续消息发回原对话。</p>
+<h4>托管记忆</h4>
+<p>运行时知道每次是谁发起的。Managed Agents 因此可以选择启用由 Context Hub 支撑的两层持久记忆：</p>
+<ul><li><strong>Agent 记忆。</strong> 保存整个团队都有用的工作约定。</li><li><strong>用户记忆。</strong> 按用户隔离，个人偏好留在各自范围内。</li></ul>
+<p>LangSmith Context Hub 可以分环境管理生产 Agent 使用的指令和 Skill，并记录版本。把用户记忆和夜间调度结合，Agent 就能定期从每个人最近的 trace 里复盘和更新记忆，也就是 dreaming。</p>
+<h4>沙箱（Sandboxes）</h4>
+<p>在本地运行的 harness，可以用你的电脑写代码、安装软件包和执行脚本。始终在线的 Agent 无法依赖用户的电脑。它可能在凌晨三点由定时任务唤醒，在 Slack 为同事执行任务。用户关掉电脑后，Agent 仍能继续运行。</p>
+<p>Persistent Agent 部署在云端，需要一台远程隔离的计算机，也就是沙箱。Agent 可以在里面执行代码或操作浏览器，把运行带来的风险隔离在生产系统之外。</p>
+<p>现在的 Agent 平台通常把 Agent 循环和执行代码的沙箱分开。Anthropic 把这种做法称为分开“大脑”和“双手”。Ramp 的 Laminar、OpenAI 的 Persistent Agent 和 Deep Agents 都采用了这条边界。</p>
+<p>分开以后，沙箱崩溃时，Agent 的持久化状态还在。不受信任的代码也和可信的 harness 隔离。构建代码、上传大文件、操作浏览器等资源密集型任务都在沙箱里完成，主 Agent 进程可以保持轻量，降低计算开销。</p>
+<p>LangSmith Sandboxes 按需启动隔离环境，闲时休眠，等下一次运行的空档就不用为计算付费。沙箱可从预装软件包和工具的快照快速启动。出站请求所需的凭据由沙箱外的认证代理加入，Agent 写的代码接触不到原始 API key，因而无法读取或泄露密钥。</p>
+<p>要给 Managed Agents 项目配沙箱，只需添加一个 sandbox/ 目录。部署时，系统根据初始化脚本制作快照。每条会话都有自己的 LangSmith Sandbox，由同一快照克隆而来。</p>
+<figure><a href="/articles/building-persistent-agents/assets/figure-183.jpg" aria-label="放大查看 · Agent 循环与 LangSmith Sandbox 分开，沙箱按线程隔离。"><img src="/articles/building-persistent-agents/assets/figure-183.jpg" alt="Agent 循环与 LangSmith Sandbox 分开，沙箱按线程隔离。" width="1200" height="675" loading="lazy" decoding="async"></a><figcaption>Agent 循环与 LangSmith Sandbox 分开，沙箱按线程隔离。</figcaption></figure>
+<p>Managed Agents 如何支持 Persistent Agent</p>
+<p>你可以用 Deep Agents 和 Agent Server 自己把这几层搭起来。Managed Agents 则把 Persistent Agent 的四项能力都集成好了：</p>
+<ul><li><strong>围绕目标工作。</strong> Deep Agents harness 给跨越数天的工作做计划、分派任务。Managed Agents 的自主调度工具负责后续跟进，直至完成。需要执行代码的复杂工作可以放到沙箱里做。</li><li><strong>始终在线。</strong> 项目自带的调度和 Agent 自己设置的调度，无须人工发提示，就能触发有持久执行支持的 Agent Server 运行。托管沙箱在空闲时休眠。</li><li><strong>越用越好。</strong> 团队共享的 Agent 记忆、每个人自己的用户记忆，以及用 Markdown 写成的 Skill，可以把学到的东西留到以后的运行中。夜间任务也可以根据近期 trace 做 dreaming，保持记忆更新。</li><li><strong>支持多人、多端。</strong> Channel 让 Agent 进入 Slack 和其他支持 webhook 的渠道，并按发消息的人来处理任务调整。用户自己的 Connection 让整个团队能共用一个 Agent，同时仍按各自的权限办事。</li></ul>
+<p>可以直接用 Managed Agents 开始做，也可以点几下部署我们的 Persistent Agent 模板。</p>
+<h2>如何观察 Agent 的行为</h2>
+<p>把 Persistent Agent 搭起来，只是做完了一部分。它们会跑几小时甚至几天，多数时候由定时任务和事件唤醒，通常无人全程监看。记忆和 Skill 在变，行为也会随之变化。只有看它们在生产环境中的实际行为，才知道表现是在改善，还是在悄悄退步。</p>
+<p>观察 Persistent Agent，也比追踪一个只需回答一轮的聊天机器人难得多。一项任务可能跨越几百步，中间有子 Agent、定时唤醒，还有不同的用户参与。要等几天，才看得到 PR 合并、客户回复或者草稿获批。逐条人工阅读 trace 很难应对这样的规模。只比输入和输出的简单 eval，又看不出中间发生了什么。LangSmith 面向的就是这个规模：小到检查一次很长的运行，大到从数百万条 trace 中找出问题并验证修复。</p>
+<figure><a href="/articles/building-persistent-agents/assets/figure-191.jpg" aria-label="放大查看 · 从生产 trace 出发，检查运行、评测行为并形成改进。"><img src="/articles/building-persistent-agents/assets/figure-191.jpg" alt="从生产 trace 出发，检查运行、评测行为并形成改进。" width="1200" height="675" loading="lazy" decoding="async"></a><figcaption>从生产 trace 出发，检查运行、评测行为并形成改进。</figcaption></figure>
+<h3>Trace（运行轨迹）</h3>
+<p>大部分运行来自定时调度或 webhook，没人现场看，trace 就成了还原经过的主要记录。它逐步记下每次模型调用、工具调用，以及子 Agent 的运行。LangSmith 会跟踪整个 Agent 及其子 Agent，还能把晚到的结果补到记录上，例如几天后的用户反馈、用户改好的邮件草稿，或合并的 PR。</p>
+<p>有 trace 只是第一步。一个跨了几天的任务，记录可能是嵌套了几百步的一棵树，逐步查看依然难以把握全局。Trajectory view 会把这棵树拉成一条时间线，依次显示消息、工具调用和子 Agent 交接。一次 50 步的运行，只需几秒就能浏览全程，找到具体是哪次决策使任务偏离目标，需要看底层细节时再展开。</p>
+<p>如果要在几千条长 trace 里找问题，难处又不一样了。传统日志过滤器只能按 HTTP 500 之类的状态码或关键词查。Persistent Agent 往往会正常返回，问题出在后台：它可能在反复调用已失效的工具，可能无视了用户的偏好，也可能在目标尚未达成时停止。用 AI Search，可以用自然语言按行为搜生产 trace，比如问“用户在哪些时候开始不耐烦？”“Agent 在哪次运行里反复重试同一个工具？”它会读记录并找出确实发生过这些行为的运行。即使之前没想到要为这类故障打标签，也能把它找出来。</p>
+<h3>Eval（评测）</h3>
+<p>传统软件的单元测试会拿固定输入，检查结果是否与预期完全一致。Agent 的行为有不确定性，因此需要用评测（eval）判断它的表现。可以写代码检查，也可以由人评审，或让另一个 LLM 做裁判。</p>
+<p>Persistent Agent 让评测更难，有两个原因。第一，只看最后一条回复，会漏掉 Agent 做的大多数事。它可能发起了许多不必要的工具调用，或采取了风险较高的简化做法，仍然交出一份看起来合格的答复。因此，要把多步操作、多轮交互都纳入评测。第二，Agent 的记忆和 Skill 会不断更新。即使你一行代码也没改，同一个请求也可能得到不同的行为。</p>
+<p>团队通常把两类 eval 结合使用：</p>
+<ul><li><strong>离线 eval（上线前）。</strong> 把生产 trace，尤其是失败记录，存进数据集，作为可反复使用的测试用例。改了 prompt、Skill 或代码，就在这组用例上跑一次，确认问题修好了，原先通过的用例仍能通过。</li><li><strong>在线 eval（生产环境）。</strong> 自动评估器持续为正在发生的运行和多轮交互打分。借助元数据标签，按用户、交互端或运行环境分别看质量与成本，尽早发现偏差。</li></ul>
+<h3>利用 trace 推动改进</h3>
+<p>Persistent Agent 一旦全天为团队工作，跨好几天的 trace 会越来越多，工程师不可能手工逐条看完。LangSmith 可以自动分析 trace、找出此前没发现的故障模式，并从反复发生的问题中提出修复办法：</p>
+<ul><li><strong>用 LangSmith Chat 调试复杂 trace。</strong> 直接用自然语言问一条长会话里发生了什么，或比较实验结果，无须逐条查阅记录。</li><li><strong>用 Insights 找出事先没想到的问题。</strong> Insights 会持续把近期生产 trace 按使用方式与失败类型归组。就算团队从未专门评估某类问题，也能看出来它在反复出现。</li><li><strong>用 Engine 从生产 trace 找到可落地的改进。</strong> Engine 按计划监测生产 trace，提出具体建议，把真实案例做成回归测试，再发起包含建议修改的 PR。它已经帮助工程师分析了超过 1.2 亿条 trace。</li></ul>
+<p>Engine Goals 让这套流程除了查找故障，还能围绕具体业务结果开展评估。你用自然语言描述怎样才算成功，Engine 帮你定义一个指标。如果 trace 缺少相应的结果信号，它会发起 PR 把信号附进记录，再对比达标和没达标的运行。Engine 会写出具体改动。把这些改动落实到 harness，就能用观察到的行为反过来改进设计，无须有人逐条阅读 trace。</p>
+<h2>如何治理 Agent 的行为</h2>
+<p>一个 Agent 能自主推进目标、始终在线，又能代表整个团队行事，单靠 prompt 里的指令或概率性的护栏，难以有效控制风险。Agent 为了达成目标，可能会绕过软约束。Anthropic 的沙箱逃逸研究和 OpenAI 的评测环境事件都记录过这种现象。</p>
+<p>治理的作用，是在 prompt 之外为 Agent 划定能强制执行的边界，回答五个问题：</p>
+<ul><li>现有哪些 Agent？</li><li>它们在代表谁行事？</li><li>它们获准做什么？</li><li>怎样停止它们？</li><li>它们实际做了什么？</li></ul>
+<p>要回答这些问题，需要配套的系统。每个 Agent 有唯一的登记记录，用户和 Agent 都有清楚的身份，还得有审计记录把这些身份跟实际操作连起来。身份有多明确，治理策略就能做到多精确。只有知道要停哪个 Agent，紧急开关才有用。审计记录也得逐条记清：是哪个 Agent、它代表谁执行任务、当时执行了哪条规则。</p>
+<figure><a href="/articles/building-persistent-agents/assets/figure-210.jpg" aria-label="放大查看 · 通过登记、身份、策略、紧急停止和审计为 Agent 划定治理边界。"><img src="/articles/building-persistent-agents/assets/figure-210.jpg" alt="通过登记、身份、策略、紧急停止和审计为 Agent 划定治理边界。" width="1200" height="780" loading="lazy" decoding="async"></a><figcaption>通过登记、身份、策略、紧急停止和审计为 Agent 划定治理边界。</figcaption></figure>
+<h3>知道有哪些 Agent 在运行</h3>
+<p>看不见的 Agent，无从治理。Agent Registry 给每个 Agent 一个永久 ID 和清楚的负责人，并把开发、预发布和生产环境分开，防止测试流量混到生产环境。只要 Agent 能发送 trace，就可以注册，运行位置不限。</p>
+<h3>核实 Agent 代表谁执行任务</h3>
+<p>多数团队一开始会让几个 Agent 共用一把长期有效的 API key。这样就分不清是哪个 Agent 做了什么，也不知道它在代表谁。Persistent Agent 在每个环境里都需要独立身份，每次运行也要根据当时的情境拿到合适的权限与凭据。</p>
+<p>团队成员请 Agent 帮忙，或给自己设一个定时任务时，Agent 代表这个人工作。实际可用权限只限于两者都有的部分。如果它在夜里跑全公司共用的后台任务，比如核对账目，而当时没人登录，就会用它自己的服务身份。</p>
+<figure><a href="/articles/building-persistent-agents/assets/figure-216.jpg" aria-label="放大查看 · 交互任务在用户与 Agent 的权限交集内运行，共享后台任务使用独立的服务身份。"><img src="/articles/building-persistent-agents/assets/figure-216.jpg" alt="交互任务在用户与 Agent 的权限交集内运行，共享后台任务使用独立的服务身份。" width="1200" height="675" loading="lazy" decoding="async"></a><figcaption>交互任务在用户与 Agent 的权限交集内运行，共享后台任务使用独立的服务身份。</figcaption></figure>
+<p class="citation"><a href="https://www.youtube.com/watch?v=ID6SE3eY3PY">案例：GTM Agent</a></p>
+<p>凭据怎么处理，与凭据归谁所有同样重要。把 API key 或 OAuth token 直接放在 Agent 的工作环境里，就像把家门钥匙复制一份交出去。出错的脚本，或者受到 prompt injection 影响的模型，都可能读到并泄露它。有人失去了系统访问权，长期有效的 key 却仍可能继续生效。</p>
+<p>Tool Gateway 和 LangSmith Sandboxes 把第三方凭据留在 LangSmith，等请求要发往 GitHub 或 Notion 等外部服务时才附上。Agent 只需向 LangSmith 验证身份，底层 OAuth token 和 API key 不会交给它。每次工具调用都要查策略，模型和沙箱内的代码也接触不到原始密钥。一旦吊销 Agent 的密钥或加上拦截规则，下一次调用就会被阻断。</p>
+<h3>限制 Agent 可执行的操作</h3>
+<p>Agent 夜里也会工作，此时费用与操作都可能无人监控。约束因此要在 prompt 和 Agent 代码之外执行。把策略按 Agent 身份集中配置，改动就能从下一次调用起生效，无须重新部署。</p>
+<p>模型这一层由 LLM Gateway 管。它限制 Agent 可调用的模型，在发给供应商前去除敏感数据，并执行花费上限。按小时限额，可以在反复重试耗尽预算之前中止任务。</p>
+<p>工具这一层由 Tool Gateway 管。它会拦截禁止的操作，或要求敏感操作先经过人工审批。由于审批请求发给调用者，无人值守的后台任务还需要在 harness 中加一道中断。这样 Agent 可以停下来，通过 Slack 或审核界面请有权限的人处理。</p>
+<p>沙箱这一层，LangSmith Sandboxes 从 microVM 外的宿主机控制出站网络。你可以默认拒绝外连，只放行清单里的主机和端口。私有地址和云元数据地址默认被拦截。沙箱也默认只向创建者开放，其他团队成员必须得到明确授权。</p>
+<h3>发现异常时停止 Agent</h3>
+<p>即使取消当前运行，始终在线的 Agent 也会在下次触发时重新启动。要停止它，还需要阻止后续运行。在无人值守时，每小时支出上限和速率限制可以自动熔断。对于走网关的 Agent，吊销密钥或配置 Tool Gateway 拦截规则，下一次调用便会被阻断。对于部署在 LangSmith 上的 Agent，Agent Server 的紧急停止开关还能一次中断所有正在执行或排队的运行。</p>
+<h3>审计 Agent 的实际操作</h3>
+<p>一个 Agent 为数十位用户执行任务，还会按计划在夜里运行。做调试或做合规，最后都要查清同一组信息：它做过什么、当时在代表谁，执行了哪些规则？</p>
+<p>经由 LLM Gateway 和 Tool Gateway 的模型与工具调用，都会和「观察行为」一节介绍的 LangSmith trace 一起留档。记录会显示实际使用的身份、执行的策略，以及有没有调用被拦下。Tool Gateway 从不保存工具参数或执行结果。LLM Gateway 则允许你指定怎样脱敏、是否保存请求载荷。</p>
+<p>LangSmith Engine 也会显示违规记录，方便团队判断是 Agent 的行为需要修正，还是策略需要收紧。</p>
+<p>Enterprise 方案还提供审计日志，记录管理员所做的变更、凭据签发和工具调用。安全团队可以把完整记录导出到 Splunk 等工具。</p>
+<h2>构建你的第一个 Persistent Agent</h2>
+<p>Agent 开始长时间自主工作后，原本最难的事变得更要紧：怎么让它按预期行事。预先规定每一步操作，会削弱 Agent 的自主性。单靠 prompt 也不够，因为 Agent 会在人看不见时运行，会更新自己的记忆，还会代表不同的人工作。</p>
+<p>想让 Persistent Agent 在生产里可靠运行，设计、观察和治理它的行为，要当作同一套系统来做：</p>
+<ul><li><strong>设计。</strong> 做好 harness 和支持持久执行的基础设施，让 Agent 能在不同的调度、渠道和团队成员之间接续工作。</li><li><strong>观察。</strong> 检查跨越数天的 trace 与延迟出现的实际结果，判断更新后的记忆是否推动了进展，或引起了行为偏移。将经过验证的修复反馈到 harness。</li><li><strong>治理。</strong> 在 prompt 外面落实约束。每次运行都有权限范围明确的身份、隔离的凭据和可强制执行的规则，人们才能在无人值守时也能允许 Agent 执行任务。</li></ul>
+<p><a href="https://github.com/langchain-samples/Persistent-Agent">示例项目 · Persistent Agent</a></p>
