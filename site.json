@@ -182,11 +182,11 @@
       ]
     },
     "perplexity-self-improving-skills": {
-      "title": "纠正一次，Agent 下次能记住吗？Perplexity 的 Skill 更新机制",
+      "title": "能自我改进的 Skill",
       "topic": "Agent Harness",
-      "summary": "从一列漏掉的 PR 标题，到一次没有合并的修订。用四条模拟记录，检查一项新规则能否修复旧问题，同时保住原来做对的任务。",
+      "summary": "Perplexity Brain 如何从经验中学会反复用到的操作流程，并让这些流程跟上需求的变化。",
       "original_author": "Perplexity Engineering",
-      "role": "译介",
+      "role": "译",
       "original_url": "https://www.perplexity.ai/hub/blog/self-improving-skills",
       "original_date": "2026-11-18",
       "related": [

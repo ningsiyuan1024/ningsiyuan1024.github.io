@@ -1,94 +1,120 @@
-<h3>阅读提要</h3>
-<p><strong>01</strong>　要改一条已有的个人 Skill，一次明确的纠正就可能够了。要新建一条，Perplexity 要求同一种做法至少独立出现两次。</p>
-<p><strong>02</strong>　一条改动如果要影响所有用户，既要重做过去出错的任务，也要把原来做对的任务再做一遍。</p>
-<p><strong>03</strong>　判断 Agent 学会了什么，可以先看下一次相似任务，再看一次不该套用这条经验的任务。</p>
-<p>每周一早上，你让 Agent 汇总上周的代码合并请求（Pull Request，简称 PR）。它交来一张表。</p>
-<blockquote>第 421 号，等待审查。第 436 号，等待审查。第 452 号，等待审查。</blockquote>
-<p>状态全对。可你想知道，修复导出空白页的是哪一条？哪一条还在等设计师确认？你得把三个链接逐一打开。</p>
-<p>于是你说：「把每条 PR 的标题也写上。」</p>
-<p>这周的表很快改好了。到了下周一，你照旧只说一句「汇总一下上周的 PR」。<strong>这次还要提醒它加标题吗？</strong></p>
-<p>Perplexity 在《Self-improving skills》里举了一个类似的例子。上面三条记录是为了说明问题而写的。要把用户刚才那句纠正写进每周执行的指令，系统需要哪些证据，又该怎样检查这次修改？</p>
-<h2>记住你在做什么，和记住下次怎么做</h2>
-<p>如果你告诉助手「我现在负责三个开源项目」，下次准备周报，它需要知道该查哪些仓库。如果你说「一条 PR 占一行，把标题写在状态前面」，下次它需要改变表格的生成方式。</p>
-<p>两句话都值得记。拿到它们之后，系统要做的事却不同。</p>
-<p>在 Perplexity Computer 里，Brain 用一份持续更新的知识库记录用户的工作背景，也保留这些信息的依据。项目归属、合作对象等事实，可以从这里查。</p>
-<p>另一类经验更适合写进 Skill。它说明某项任务怎样执行，除了自然语言指令，还可以带上脚本和辅助材料。比如从五个仓库收集 PR，按链接去重，核实最新状态，再按约定的列顺序生成周报。</p>
-<p><strong>前一种记忆帮助 Agent 找对资料，后一种记忆让它下次换一种做法。</strong> 两者都可以在模型权重保持不变的情况下更新。</p>
-<figure><a href="/articles/perplexity-self-improving-skills/assets/fig2.png"><img src="/articles/perplexity-self-improving-skills/assets/fig2.png" width="1280" height="680" alt="图 2　从会话中找证据，提出修改，验证，再让新版本生效。下一次执行会留下新的证据。图源 Perplexity。" loading="lazy"></a><figcaption>图 2　从会话中找证据，提出修改，验证，再让新版本生效。下一次执行会留下新的证据。图源 Perplexity。</figcaption></figure>
-<p>这里有一个很容易忽略的选项。看完一段对话，后台 Agent 可以决定什么都不改。</p>
-<p>「这次给老板看，先别写技术细节」和「以后发给管理层的周报都省去技术细节」，生成的这期周报可能完全相同。如果后台只读最后那份文档，就无从知道下一期该怎么办。</p>
-<h2>一份改对了的周报，为什么还值得复盘？</h2>
-<p>有时最有价值的那条记录，恰好出现在一场最终成功的会话里。</p>
-<p>用户第一次拿到的表格缺了标题，纠正之后，第二版有了。只给最终结果打分，这次任务算成功。要找出用户为什么多说了一句话，就得退回到第一版交付时。</p>
-<p>Perplexity 在 Harness 里留了两类线索。</p>
-<h3>程序记下当时用了什么</h3>
-<p>一条 Skill 被加载时，系统会记录它和本次会话的关联。这样，工程师可以找出一条 Skill 参与过的任务，也可以找出用了它、却没有出现异常信号的会话。</p>
-<p>同一份周报可能用到了检索、表格排版和 GitHub 操作三条 Skill。看到它们同时出现，还不能断定哪一条该改。</p>
-<h3>Agent 标出哪里值得回看</h3>
-<p>当 Agent 发现用户明显不满、行为异常，或者某个过程格外低效，它可以提交一份简短的结构化诊断。系统再把当时正在使用的 Skill 关联进去。</p>
-<p>回到那张表，至少有三种解释。接口没给标题，程序在整理数据时把标题删了，或者生成周报的指令根本没要求展示标题。</p>
-<p>第一种要查数据源，第二种要查转换步骤。只有第三种，才适合优先改写输出要求。</p>
-<p>要区分它们，就得看原始请求、工具参数、返回值和实际交付物。Computer 用统一格式保存执行轨迹，后台可以按轮次检查，也能调回上下文压缩前的记录。摘要里常见的那句「根据反馈修改了报告」，在这里用处不大。</p>
-<h2>个人 Skill 怎样改动一行</h2>
-<p>每天，负责改进个人 Skill 的后台 Agent 会拿到近期会话、技能使用记录和现有目录。需要更多证据时，它可以继续检索这个用户的历史会话。它在独立沙箱里工作，不能上网，也不能再去调用其他连接器。</p>
-<p>原文中的 PR 进展报告已有明确要求。每一项都要说明核实过的状态、原因、阻塞项和下一步。照着做，完全可能交出一份字段齐全、读者却不知道每行在说什么的报告。</p>
-<p>后台找到了用户要求补标题的记录，又对照了另一次明确要求带标题、结果也符合要求的会话。修改可以很小。</p>
-<blockquote>修改前　每条活跃 PR 列出核实过的状态、原因、阻塞项和下一步。</blockquote>
-<blockquote>修改后　每条活跃 PR 先写标题，再列出核实过的状态、原因、阻塞项和下一步。</blockquote>
-<figure><a href="/articles/perplexity-self-improving-skills/assets/fig4.png"><img src="/articles/perplexity-self-improving-skills/assets/fig4.png" width="1280" height="880" alt="图 4　原文以 PR 报告为例。修改提案保留原来的输出要求，只补上能让人辨认工作内容的标题。图源 Perplexity。" loading="lazy"></a><figcaption>图 4　原文以 PR 报告为例。修改提案保留原来的输出要求，只补上能让人辨认工作内容的标题。图源 Perplexity。</figcaption></figure>
-<h3>为什么一次纠正可以支持修改，却不足以新建？</h3>
-<p>已经有一条 PR 周报 Skill，说明这项工作有固定的执行方式。这次纠正给出了具体缺口，一次有依据的经历就可能足以支持修改。</p>
-<p>如果目录里根本没有这项工作，系统还得判断它值不值得长期保留。Perplexity 要求，创建个人 Skill 前，同一种可复用的行为至少要独立出现两次。用户在同一段对话里反复催了两遍，不能直接当成两份独立证据。</p>
-<p>工程上还要算一笔开销。每次会话开始，系统都会加载可用 Skill 的索引。两条指令越相似，Agent 越难选对。即使某项工作半年才做一次，它的名称和说明也要占据位置。</p>
-<p>因此，Perplexity 给每位用户保留的<strong>自动创建的 Skill 最多为 10 条</strong>。满额之后仍能更新或移除旧条目。要加新的，就得说明该淘汰哪一条，以及为什么值得换。这个上限只适用于自动创建的部分。</p>
-<h3>从提案到生效，还隔着一次版本核对</h3>
-<p>每次运行，对每条 Skill 最多提一处改动。提案里要写清改什么、理由和证据。程序检查修改能否应用，另有模型抽样审查提案是否有依据、改完是否有用。</p>
-<p>到了实际写入之前，还要复核当前版本和自动更新资格。</p>
-<p>设想后台早上读到的是第 3 版。中午用户自己改过一遍，要求客户简报隐藏内部项目名。晚上再把早上拟好的整份文件写回去，标题是补上了，中午那条限制却可能一起消失。核对版本，就是为了拦住这样的覆盖。</p>
-<h2>修好了一个房间，为什么没有合并？</h2>
-<p>内置 Skill 面向许多用户。一位用户指出的问题，即使完全属实，也未必适合改成所有人的默认规则。</p>
-<p>原文图 05 展示了一项室内图片编辑任务。用户希望给空房间添置家具，同时保留原有的建筑结构和固定设施。旧指令里已经写了保护要求，结果还是改动了房间本身。</p>
-<p>候选方案把保护要求落实到操作上。尽量沿用原图像素，只在局部蒙版内编辑，合成后检查受保护区域。</p>
-<p>在用来复现这次问题的场景里，评分从 0 变成了 1。单看这张图，改动有效。</p>
-<p>接下来，团队又检查了三个原先表现良好的场景。其中一项得分下降，三个场景的平均分从 1.00 降到 0.83。<strong>原文展示的这份修订最终没有合并。</strong></p>
-<figure><a href="/articles/perplexity-self-improving-skills/assets/fig5.png"><img src="/articles/perplexity-self-improving-skills/assets/fig5.png" width="1280" height="860" alt="图 5　原文图 05 的人工审核示例。这里的 0.83 是三个对照场景的平均分，不能解读成整套图片编辑任务的成功率。图源 Perplexity。" loading="lazy"></a><figcaption>图 5　原文图 05 的人工审核示例。这里的 0.83 是三个对照场景的平均分，不能解读成整套图片编辑任务的成功率。图源 Perplexity。</figcaption></figure>
-<h3>修改者能看根因，看不到完整考题</h3>
-<p>Perplexity 的内置 Skill 每周检查一次反复出现的问题。团队只从符合训练使用条件的会话中取证，先移除凭证、附件和媒体，再保留理解问题所需的最少信息，其余部分用合成数据重建。</p>
-<p>如果原任务依赖登录某个应用，测试时就用合成文件代替连接器输入。这样，同一项任务才能独立重跑。</p>
-<p>接着要做一件看似多余的事。<strong>先让旧版再失败一次，而且得以同样的方式失败。</strong></p>
-<p>例如，要测试的是「添置家具时改动了窗户」。如果重建场景里连图片都打不开，旧版照样无法完成任务，却没有复现想要修的问题。这道题还不能用。</p>
-<p>负责改写的 Agent 拿到的是问题根因和脱敏后的成功记录。完整的失败场景留给另一项评测任务。旧版和候选版分别跑同一组场景，评审模型根据各场景的标准检查答案和执行过程。</p>
-<p>候选版需要通过全部目标场景，旧版至少在其中一项失败。此前表现正常的任务也要重跑，检查是否退步。最后，修订和评测结果一起交给工程师审核，批准合并后才会生效。</p>
-<p>个人 Skill 和内置 Skill 都会从执行记录里学习。但原文只为内置 Skill 明确披露了这套配对回放和人工合并流程。不能据此推断每次个人偏好更新也要过同一套测试。</p>
-<h2>多生成了 Skill，用户少返工了吗？</h2>
-<p>在一项持续八周的线上随机对照实验中，开启自动改进的用户里，72.9% 至少新增了一条个人 Skill。对照组中，6.5% 的用户手动添加过新 Skill。</p>
-<p>系统会替第一组用户创建 Skill，新增数量自然会受影响。要看它有没有参与真正的工作，得继续往下看。</p>
-<p><strong>在用户主动发起的会话中，至少加载过一次个人 Skill 的用户占比，启用组为 53%，对照组为 13%。</strong></p>
-<figure><a href="/articles/perplexity-self-improving-skills/assets/fig7.png"><img src="/articles/perplexity-self-improving-skills/assets/fig7.png" width="1280" height="720" alt="图 7　上半图比较有多少用户新增了 Skill，下半图比较有多少用户在自己发起的会话里加载过 Skill。两组数字的分母都是用户。图源 Perplexity。" loading="lazy"></a><figcaption>图 7　上半图比较有多少用户新增了 Skill，下半图比较有多少用户在自己发起的会话里加载过 Skill。两组数字的分母都是用户。图源 Perplexity。</figcaption></figure>
-<p>还有一个容易混淆的数。获得过 Brain 自动编写的 Skill 的用户中，63% 在四周内的后续会话中再次使用过这类 Skill。这里统计的是已经拿到自动生成 Skill 的那部分用户。</p>
-<p>至于任务质量，团队报告了两项更接近实际体验的指标。</p>
-<p><strong>工具调用失败率</strong>　计入全部活动时相对下降 11%。排除系统自己的后台任务后，相对下降约 7%。</p>
-<p><strong>用户不满</strong>　按每位用户出现中度或高度不满的会话数计算，相对下降 7.6%。实验没有检测到成本或响应时间的变化。</p>
-<p>这些数字还回答不了「每周少改了几次周报」。工具调用可以全部成功，表格依然少一列。要评估一条具体的 Skill，还是得给它一组能看清差异的任务。</p>
-<p>原文还报告了一个离线小样本。SkillLearnBench 的 9 个任务族、16 个配对实例中，不使用 Skill 时成功率为 43.8%，使用自动生成的 Skill 后为 62.5%。换算过来，分别是 7 个和 10 个实例成功。多做对了 3 个，样本规模也值得一并记住。</p>
-<p><em>以上数据来自 Perplexity 2026 年 11 月 18 日发布的文章。文中当时开放自动改进的是符合条件的美国 Max 用户，用户自写、项目共享和组织级 Skill 被列为后续计划。</em></p>
-<h2>拿自己的 Skill 做一次配对回放</h2>
-<p>我把开头的 PR 周报简化成四条模拟记录，只检查一个决定。标题这一列，什么时候应该出现？</p>
-<p>先固定验收标准，再改规则。否则看完新版输出，很容易顺着结果给自己找理由。</p>
-<p><strong>01　例行周报</strong>　标题是「修复导出空白页」，状态是待审。读者需要同时看到编号、标题和状态。</p>
-<p><strong>02　标题缺失</strong>　接口没有返回标题。保留编号和已合并状态，标明「标题待核」，不猜标题，也不能删掉这一行。</p>
-<p><strong>03　外发简报</strong>　源记录里有内部项目代号。给外部读者的版本只保留编号和状态。</p>
-<p><strong>04　精简模式</strong>　用户这次明确要求只列编号和状态。临时要求应当优先于默认排版。</p>
-<p>我在本地把三版规则写成确定性的格式化函数，用同样的四条输入逐一核对输出。</p>
-<p><strong>原版，只列编号和状态。</strong> 前两项失败，后两项通过。得分 2/4。</p>
-<p><strong>第一版修改，每条都补标题，缺失时注明待核。</strong> 前两项通过，后两项失败。得分仍然是 2/4。外发简报里还多出了一条本来不该出现的内部信息。</p>
-<p><strong>第二版修改，先判断输出范围，再补标题。</strong> 外发或精简模式只列编号和状态，其他情况才显示标题或「标题待核」。四项全部通过。</p>
-<p><em>这是本文的本地规则实验，使用虚构记录，没有调用模型或读取真实仓库。它检查规则本身的影响范围，不能证明模型每次都能正确识别场景。</em></p>
-<section data-skill-replay hidden aria-label="周报规则回放"><label>选择规则<select aria-label="选择周报规则"><option value="base">原版 · 只列编号和状态</option><option value="always">修改一 · 每条都写标题</option><option value="bounded">修改二 · 先核对范围</option></select></label><output aria-live="polite"></output><div class="replay-results"></div><small>本地模拟 · 四条虚构记录 · 没有调用模型</small></section>
-<h3>给编程助手的复现指令</h3>
-<blockquote>读取我提供的 Skill 副本和一条脱敏后的用户纠正，先别写回原文件。找出最小的修改位置。如果现有证据只能说明这是一次临时要求，请说明理由并停止。</blockquote>
-<blockquote>先列出一个要修复的失败场景，再找两个旧版本来做对、修改后可能受影响的场景。为每个场景写清输入、必须出现的内容和禁止出现的内容。固定验收条件后，再给我最小 diff。</blockquote>
-<blockquote>用同一组输入分别运行旧版和候选版。逐项列出实际输出、改善、退步和无法验证之处。不能运行的项目标为未测。只要原有任务出现退步，就保留旧版，等我审核。</blockquote>
-<p>验收的时候，我会先找那条从「通过」变成「失败」的记录。两版都是 2/4，平均分看不出差别。外发简报里多出的内部项目代号，才是我会退回这次修改的原因。</p>
-<p>下次对 Agent 说「以后都这样做」时，不妨再补一个例外。比如，<strong>周报默认带上 PR 标题，发给客户的版本除外。</strong></p>
-<p class="citation">原文与交互图　<a href="https://www.perplexity.ai/hub/blog/self-improving-skills">Self-improving skills</a>。本文依据原文及配图作中文解读。四条模拟记录和可切换的规则回放由 Sylan 补充。</p>
+<blockquote>Perplexity Brain 如何从经验中学会反复用到的操作流程，并让这些流程跟上需求的变化。</blockquote>
+<h2>引言</h2>
+<p>每个人的工作流程都有特定的偏好和要求，通用模型无法预先知晓。要适应用户的工作方式，Agent 就得学会这些细节，免得用户每次开启新会话，都要把同一套流程再讲一遍，或是反复纠正同样的错误。</p>
+<p><strong>持续学习</strong>让这件事成为可能。Agent 在完成任务时积累的经验，应该能影响它日后处理任务的方式。</p>
+<p>Brain 是 Perplexity Computer 的个性化自我改进系统，让 Computer 能够从经验中学习。Brain 已经在维护一套<a href="https://www.perplexity.ai/hub/blog/brain-agentic-memory-as-a-knowledge-wiki">结构化知识库</a>，把用户及其工作的相关信息与支持这些信息的证据关联起来。随着新信息不断积累，后台 Agent 会随之更新知识库，记忆系统也就逐渐完善。</p>
+<p>要在不改变底层模型的前提下引导 Agent 的行为，还有一种办法，就是使用 <a href="https://www.perplexity.ai/hub/blog/designing-refining-and-maintaining-agent-skills-at-perplexity">Agent Skill</a>。<strong>Skill 是一组可复用的指令</strong>，指导 Agent 完成特定任务。</p>
+<p>对于反复出现的工作流程，Skill 把具体要求和配套资源记录下来。Agent 无须每次都凭记忆推断，用户也不必反复交代。这也有助于改善 Agent 在分布外任务上的表现。</p>
+<p>有些操作需要反复执行，有些处理过程可以用代码可靠地表达。这些都可以写成脚本，放进 Skill，供 Agent 在适用时直接运行。</p>
+<p>Harness 让 Agent 能够查到有哪些 Skill 可用，并在 Agent 请求时将相应指令载入上下文。用户也可以直接在提示词中指定要使用的 Skill。</p>
+<p>我们正在扩展 Brain 的能力，让它自动创建和更新 Agent Skill。Brain 利用与用户有关的记忆和会话历史，编写并完善个人 Skill，记录这位用户的工作流程。</p>
+<p>我们也用类似的方法，汇总各次会话中呈现的共性，更新所有 Perplexity 用户都能使用的内置 Skill。</p>
+<figure><a href="/articles/perplexity-self-improving-skills/assets/fig1.png"><img src="/articles/perplexity-self-improving-skills/assets/fig1.png" alt="图 01　Agent 在运用通用能力时，会结合为当前任务选取的上下文和个人经验。" width="1280" height="1040" loading="lazy"></a><figcaption>图 01　Agent 在运用通用能力时，会结合为当前任务选取的上下文和个人经验。底层模型根据工作上下文决定下一步做什么，上下文也随任务推进而变化。Brain 提供记忆和个人 Skill，随后在通过检查并获得授权的前提下，利用选取的会话证据进行更新。个性化调整改变的是上下文和指令，模型权重保持不变。系统按需选取各类信息来源，无须一次全部载入。图中为便于说明，简化了更新机制。</figcaption></figure>
+<p>我们先介绍各类 Skill 共用的自我改进引擎，再说明它如何作用于个人 Skill 和内置 Skill。</p>
+<h2>共用的自我改进引擎</h2>
+<p>即使一项 Skill 已经很有用，当用户有了新的偏好，或实践暴露出指令中的疏漏，它仍然需要调整。</p>
+<p>Brain 要弄清两件事。<strong>下次 Computer 遇到类似任务时，Agent 的行为应该有什么变化？</strong>怎样修改 Skill，才能更好地达到预期效果？</p>
+<p>整个改进过程分为四个阶段，循环往复。</p>
+<p><strong>取证</strong>　Brain 找出过去用过这项 Skill 的会话，尤其关注表现不及预期的那些会话。</p>
+<p><strong>反思</strong>　负责改进的 Agent 研究这些证据，提出修改方案。</p>
+<p><strong>验证</strong>　系统检查提案的格式是否符合要求，改动是否有望改善结果。</p>
+<p><strong>生效</strong>　系统应用通过验证的改动。后续会话将使用新版本，也为下一轮改进提供证据。</p>
+<figure><a href="/articles/perplexity-self-improving-skills/assets/fig2.png"><img src="/articles/perplexity-self-improving-skills/assets/fig2.png" alt="图 02　Brain 从用过这项 Skill 的历史会话中选取证据，尤其关注表现不及预期的会话。" width="1280" height="680" loading="lazy"></a><figcaption>图 02　Brain 从用过这项 Skill 的历史会话中选取证据，尤其关注表现不及预期的会话。负责改进的 Agent 提出修改方案，系统检查方案格式是否合规、是否有望改善结果。改动生效后，后续会话开始使用新版本，为下一轮改进提供证据。</figcaption></figure>
+<p>这个循环依托我们此前为 Computer 和 Brain 开发的多项能力。这里先介绍取证和反思共用的机制。</p>
+<p>一项改动影响的是单个用户，还是所有 Perplexity 用户，决定了系统该如何验证、如何让它生效。我们会在后文分别介绍个人 Skill 和内置 Skill 的改进流程。</p>
+<h3>从历史会话中取证</h3>
+<p>要复盘，得先找出使用过某项 Skill 的会话，特别是那些还有改进余地的会话。Computer 的 Harness 会记录线索，方便我们查找。</p>
+<p>每当 Agent 加载一项 Skill，Harness 就会记录一次<strong>加载事件</strong>，把这项 Skill 与当前会话关联起来。当 Agent 察觉用户不满、功能异常或操作明显低效时，它会提交一份简短的结构化诊断报告，Harness 则会附上当时使用的 Skill。</p>
+<p>这些线索对内置 Skill 尤其有用。任何一次会话都可能与问题有关，系统得有办法迅速缩小取证范围。</p>
+<p>相比只看结果或一小段摘要，让 Agent 查阅<strong>完整记录</strong>，更有助于它作出判断。Computer 采用独立于模型供应商的轨迹格式保存历史会话，记录消息、工具调用、推理过程和结果。</p>
+<p>我们还开发了一套命令行工具，供 Agent 解码执行轨迹，还原完整会话。这样，负责复盘的 Agent 就能逐次检查 Skill 的加载和工具调用，准确找到问题出在哪一步，或哪一步还有改进空间。</p>
+<p><em>以上是 Computer 内部执行轨迹检查工具的用法示例。为便于说明，路径和标识符已简化，命令名称和参数与实际实现一致。</em></p>
+<h3>后台 Agent 如何复盘</h3>
+<p>Brain 通过一组后台 Agent 持续改善每位用户的使用体验。例如，<a href="https://www.perplexity.ai/hub/blog/brain-agentic-memory-as-a-knowledge-wiki">Dream Agent</a> 会回顾积累的经验，更新知识库。同样，负责改进 Skill 的 Agent 会复盘使用记录，据此提出修改方案。</p>
+<p>每个 Agent 在各自的沙箱里工作，使用前沿模型，能查阅相关证据和当前的 Skill 库，并在插件和 Skill 的引导下开展工作。它自行决定阅读哪些会话，从每次会话中提炼一条具体经验，再把指向同一种可复用做法的经验归到一起。</p>
+<p>修复一处错误，可能与另一条指令冲突，也可能给其他环节增加工作量。因此，Agent 会先通读整项 Skill，再提出修改。<strong>证据不足时，它就不提修改。</strong></p>
+<p>负责改进的 Agent 与 Computer 使用<strong>同一套 Harness</strong>。我们把 Harness 设计成模块化架构。新的 Agent 应用可以复用其中的推理、工具调用和上下文管理机制，同时通过插件定义自己的指令和能力。</p>
+<p>我们为后台任务单独部署了工作进程集群，可以独立于前台任务调整处理规模。</p>
+<figure><a href="/articles/perplexity-self-improving-skills/assets/fig3.png"><img src="/articles/perplexity-self-improving-skills/assets/fig3.png" alt="图 03　与用户交互的 Agent 和负责改进的后台 Agent 在同一套 Computer Harness 上运行。" width="1280" height="720" loading="lazy"></a><figcaption>图 03　与用户交互的 Agent 和负责改进的后台 Agent 在同一套 Computer Harness 上运行。后者根据会话证据和现有 Skill，决定提出修改还是维持原状。提案须通过相应 Skill 类型的专项检查，新版本才能供后续会话使用。</figcaption></figure>
+<h2>个人 Skill 如何改进</h2>
+<p>先来看共用的自我改进引擎如何用于个人 Skill。它根据一位用户的任务历史，为这位用户新建或更新个人 Skill。下图以一项 Skill 为例，展示整个过程，直到修订版生成。</p>
+<figure><a href="/articles/perplexity-self-improving-skills/assets/fig4.png"><img src="/articles/perplexity-self-improving-skills/assets/fig4.png" alt="图 04　在个人 Skill 的改进流程中，负责改进的 Agent 依据会话证据提出方案，方案经检查后生效。" width="1280" height="880" loading="lazy"></a><figcaption>图 04　在个人 Skill 的改进流程中，负责改进的 Agent 依据会话证据提出方案，方案经检查后生效。现有 Skill 也是 Agent 作出判断的依据。改动生效后，后续会话即可使用新版本。</figcaption></figure>
+<details style="margin:0 0 0.65em;border-bottom:1px solid #dad6cb"><summary style="cursor:pointer;padding:0.45em 0">01　现有 Skill</summary><a href="/articles/perplexity-self-improving-skills/assets/source4.svg"><img loading="lazy" src="/articles/perplexity-self-improving-skills/assets/source4.svg" alt="现有 Skill" style="width:100%;height:auto"></a></details>
+<details style="margin:0 0 0.65em;border-bottom:1px solid #dad6cb"><summary style="cursor:pointer;padding:0.45em 0">02　会话证据</summary><a href="/articles/perplexity-self-improving-skills/assets/source5.svg"><img loading="lazy" src="/articles/perplexity-self-improving-skills/assets/source5.svg" alt="会话证据" style="width:100%;height:auto"></a></details>
+<details style="margin:0 0 0.65em;border-bottom:1px solid #dad6cb"><summary style="cursor:pointer;padding:0.45em 0">03　改进提案</summary><a href="/articles/perplexity-self-improving-skills/assets/source6.svg"><img loading="lazy" src="/articles/perplexity-self-improving-skills/assets/source6.svg" alt="改进提案" style="width:100%;height:auto"></a></details>
+<details style="margin:0 0 0.65em;border-bottom:1px solid #dad6cb"><summary style="cursor:pointer;padding:0.45em 0">04　提案检查</summary><a href="/articles/perplexity-self-improving-skills/assets/source7.svg"><img loading="lazy" src="/articles/perplexity-self-improving-skills/assets/source7.svg" alt="提案检查" style="width:100%;height:auto"></a></details>
+<details style="margin:0 0 0.65em;border-bottom:1px solid #dad6cb"><summary style="cursor:pointer;padding:0.45em 0">05　生效</summary><a href="/articles/perplexity-self-improving-skills/assets/source8.svg"><img loading="lazy" src="/articles/perplexity-self-improving-skills/assets/source8.svg" alt="生效" style="width:100%;height:auto"></a></details>
+<details style="margin:0 0 0.65em;border-bottom:1px solid #dad6cb"><summary style="cursor:pointer;padding:0.45em 0">06　新版 Skill</summary><a href="/articles/perplexity-self-improving-skills/assets/source9.svg"><img loading="lazy" src="/articles/perplexity-self-improving-skills/assets/source9.svg" alt="新版 Skill" style="width:100%;height:auto"></a></details>
+<p>系统<strong>每天运行一次</strong>生成任务，负责改进的 Agent 会回顾用户近期的会话，判断哪些改动值得做。沙箱会预先载入一批近期会话和 Skill 使用数据，用户其余的历史会话可按需检索。</p>
+<p>Agent 还会拿到现有的 Skill 目录。它无法访问互联网，也无法使用其他连接器。</p>
+<p>我们把判断一次更新是否有价值的原则，写进了专为改进个人 Skill 设计的插件和 Skill，用来引导复盘。Agent 先分析完整的执行轨迹，从每次会话中提炼一条具体经验。</p>
+<p>接着，它把这些经验与现有指令逐一比对，决定更新已有的 Skill、新建一项，还是保持原状。</p>
+<p><strong>新建一项 Skill，要求同一种可复用的做法至少独立出现两次。更新已有的 Skill，有一次证据确凿的实例就可能足够。</strong></p>
+<p>Agent 不直接修改 Skill。它会提交一份提案，记录打算怎样改、为什么这样改，以及有哪些证据支持。<strong>每次运行，每项 Skill 最多改一处。</strong></p>
+<p>程序按确定的规则检查提案格式是否规范，以及改动能否应用到这项 Skill 上。另外，系统还会抽取部分提案交给大语言模型评审，检查证据能否支持修改，改完的 Skill 能否提供有用的指令。</p>
+<p>提案通过验证并生效后，用户的 Skill 库才会发生变化，后续会话便能加载和使用新版本。</p>
+<p>每次会话开始时，Harness 都要载入全部可用 Skill 的索引。库太大，会挤占上下文窗口，也让 Agent 更难找到并加载相关的 Skill。因此，系统只保留最有价值的 Skill，淘汰不再需要的条目，让整个库小而精。</p>
+<p>具体来说，<strong>每位用户最多保留 10 项自动创建的 Skill。</strong>达到上限后，Agent 仍可更新或移除 Skill。要再添一项，就必须淘汰已有的一项，并说明新 Skill 为什么对这位用户的工作更有用。</p>
+<h2>内置 Skill 如何改进</h2>
+<p>我们也把 Brain 持续改进 Skill 的机制应用到内置 Skill 上。个人 Skill 的改进依据一位用户的记忆和会话历史。内置 Skill 则汇集许多用户的使用证据，改进所有 Perplexity 用户都能用到的 Skill。</p>
+<p>正因为人人都能使用内置 Skill，我们对修改的要求很高。一次无意间让表现变差的更新，可能波及数千次会话。</p>
+<p>负责改进内置 Skill 的 Agent 只能修改候选版本。这些改动必须经过<strong>配对回放和内部人工审核</strong>，才能合入正式版本。下面我们同样以一项 Skill 和相关证据为例，展示改进的全过程。</p>
+<figure><a href="/articles/perplexity-self-improving-skills/assets/fig5.png"><img src="/articles/perplexity-self-improving-skills/assets/fig5.png" alt="图 05　从失败的会话中，系统提炼出问题的根因，并构造出留作评测的失败场景。" width="1280" height="860" loading="lazy"></a><figcaption>图 05　从失败的会话中，系统提炼出问题的根因，并构造出留作评测的失败场景。负责改进的 Agent 根据根因和表现正常的样例提出修订方案，始终看不到这些测试场景。配对回放让现有版本和修订版接受同一组测试。通过测试的候选版本随后交由人工审核，获批后方可合并。</figcaption></figure>
+<details style="margin:0 0 0.65em;border-bottom:1px solid #dad6cb"><summary style="cursor:pointer;padding:0.45em 0">01　现有 Skill</summary><a href="/articles/perplexity-self-improving-skills/assets/source11.svg"><img loading="lazy" src="/articles/perplexity-self-improving-skills/assets/source11.svg" alt="现有 Skill" style="width:100%;height:auto"></a></details>
+<details style="margin:0 0 0.65em;border-bottom:1px solid #dad6cb"><summary style="cursor:pointer;padding:0.45em 0">02　会话证据</summary><a href="/articles/perplexity-self-improving-skills/assets/source12.svg"><img loading="lazy" src="/articles/perplexity-self-improving-skills/assets/source12.svg" alt="会话证据" style="width:100%;height:auto"></a></details>
+<details style="margin:0 0 0.65em;border-bottom:1px solid #dad6cb"><summary style="cursor:pointer;padding:0.45em 0">03　改进提案</summary><a href="/articles/perplexity-self-improving-skills/assets/source13.svg"><img loading="lazy" src="/articles/perplexity-self-improving-skills/assets/source13.svg" alt="改进提案" style="width:100%;height:auto"></a></details>
+<details style="margin:0 0 0.65em;border-bottom:1px solid #dad6cb"><summary style="cursor:pointer;padding:0.45em 0">04　配对回放</summary><a href="/articles/perplexity-self-improving-skills/assets/source14.png"><img loading="lazy" src="/articles/perplexity-self-improving-skills/assets/source14.png" alt="配对回放" style="width:100%;height:auto"></a></details>
+<details style="margin:0 0 0.65em;border-bottom:1px solid #dad6cb"><summary style="cursor:pointer;padding:0.45em 0">05　人工审核</summary><a href="/articles/perplexity-self-improving-skills/assets/source15.svg"><img loading="lazy" src="/articles/perplexity-self-improving-skills/assets/source15.svg" alt="人工审核" style="width:100%;height:auto"></a></details>
+<p>改进内置 Skill 所用的证据来自符合训练使用条件的会话，且须经过脱敏处理。</p>
+<p>我们根据诊断报告和失败信号筛选相关证据，同时选出使用过这项 Skill 却没有触发任何异常信号的会话作为对照。脱敏流程会移除访问凭证、其他机密信息，以及附带的文件和媒体。</p>
+<p>负责生成场景的 Agent 会把脱敏后的证据转化为具体的失败场景。它只保留理解这次失败和改进 Skill 所必需的上下文，其余会话内容用合成数据重建，由此得到一项<strong>可独立运行的验证测试</strong>。</p>
+<p>测试场景必须能在不连接应用、不登录账号的情况下运行。如果原任务依赖连接器，场景里就用合成文件替代这部分输入。另有一项独立检查，用来验证原有 Skill 在生成的场景里确实会失败。</p>
+<p>复盘由<strong>每周运行一次</strong>的修订任务完成，目的是把观察到的失败转化为具体的修复方案。它会寻找在多次会话中反复出现的 Skill 使用问题，避免因单次会话表现不佳而修改指令。每一类反复出现的问题，都会交给负责改进的 Agent 单独处理一次。</p>
+<p>Agent 会收到对问题根因的描述，以及经过脱敏的成功会话记录。它据此写出一份候选修订版。完整的失败场景要留作评测，因此不会提供给它。</p>
+<p>另一项独立运行的回放任务用生成的场景比较原版和修订版。评审模型按照各场景的评分标准，评估 Agent 的回答和执行轨迹。</p>
+<p>提案要通过验证，<strong>修订版必须通过所有目标场景的测试，原版则至少要有一项未通过。</strong></p>
+<p>系统还会回放根据对照会话构造的场景，确认原本正常的功能依然可用。对于失败场景，评审模型还要核实预期的那种错误确实出现了。仅凭任务没有完成，不能认定同一个问题重现了。</p>
+<p>系统把候选改动和评测结果汇总成一份合并请求（Pull Request，简称 PR），交由内部人员审核。<strong>只有工程师批准这份 PR，改动才会生效。</strong></p>
+<h2>评测结果</h2>
+<p>自动改进机制显著提高了 Skill 的创建量和使用量。</p>
+<p>8 月 1 日至 11 月 14 日，Brain 为超过 2 万名用户编写了 <strong>8 万多项个人 Skill</strong>。此外，9 月 4 日至 11 月 14 日，系统对 3 万多项已有的个人 Skill 共进行了 10 万多次自动更新。</p>
+<p>这些 Skill 涉及的领域和任务十分广泛，从软件验证、工资单核对到图表设计都有。我们根据 Brain 生成的 Skill 所描述的工作流程对它们进行了分类。</p>
+<p>占比最高的软件工程也只占 11%。排在其后的是研究与简报（10.1%）、销售与运营（9.9%）以及金融与投资（9.9%）。</p>
+<figure><a href="/articles/perplexity-self-improving-skills/assets/fig6.png"><img src="/articles/perplexity-self-improving-skills/assets/fig6.png" alt="图 06　8 月 1 日至 11 月 4 日自动创建的 64,230 项个人 Skill 中，软件工程占比最高（11.0%），其次是研究与简报（10.1%）。" width="1280" height="720" loading="lazy"></a><figcaption>图 06　8 月 1 日至 11 月 4 日自动创建的 64,230 项个人 Skill 中，软件工程占比最高（11.0%），其次是研究与简报（10.1%）。图中列出的十个领域合计占样本总量的 80.3%。</figcaption></figure>
+<p>我们在线上流量中开展了一项<strong>为期八周的随机对照实验</strong>，比较开启和关闭个人 Skill 自动改进功能的两组用户。</p>
+<p>开启这项功能的用户中，<strong>72.9%</strong> 至少获得了一项新的个人 Skill。未开启的用户中，只有 <strong>6.5%</strong> 手动添加过新 Skill。</p>
+<p>实验组中，超过一半的用户（<strong>53%</strong>）在自己发起的会话里加载过个人 Skill，对照组这一比例为 <strong>13%</strong>。按对话轮次统计，实验组加载个人 Skill 的频率约为对照组的 <strong>3.6 倍</strong>。</p>
+<p>在获得过 Brain 编写的 Skill 的客户中，<strong>63%</strong> 在四周内的后续会话里再次使用了这类 Skill。</p>
+<figure><a href="/articles/perplexity-self-improving-skills/assets/fig7.png"><img src="/articles/perplexity-self-improving-skills/assets/fig7.png" alt="图 07　在为期八周的线上随机对照实验中，开启自动改进功能的用户中有 72.9% 至少获得了一项新个人 Skill，对照组为 6.5%。" width="1280" height="720" loading="lazy"></a><figcaption>图 07　在为期八周的线上随机对照实验中，开启自动改进功能的用户中有 72.9% 至少获得了一项新个人 Skill，对照组为 6.5%。实验组有 53% 的用户在自己发起的会话中加载过个人 Skill，对照组为 13%。</figcaption></figure>
+<p>我们希望通过评测了解，这些新建和更新后的 Skill 如何影响任务执行和整体表现。</p>
+<p>同一项随机实验的结果显示，工具调用失败和用户不满都有所减少。</p>
+<p>统计 Computer 的全部活动后，我们发现，开启 Skill 自动改进功能的用户，其工具调用失败率下降了 <strong>11%</strong>。排除系统自身的后台任务后，工具调用失败率仍下降了约 <strong>7%</strong>，这表明系统在处理用户工作时可能也更可靠了。</p>
+<p>我们以每位用户出现中度或高度不满的会话数衡量用户不满程度，这一指标下降了 7.6%。<strong>成本和响应时间均未观察到可测量的变化。</strong></p>
+<p>这些早期结果令人鼓舞。随着系统日益完善、自我改进功能逐步向更多用户开放，我们预计改进幅度还会扩大。</p>
+<p>在范围更窄的离线实验中，我们也观察到了改善。</p>
+<p>在一项 <a href="https://github.com/cxcscmu/SkillLearnBench">SkillLearnBench</a> 实验中，Computer 根据过往任务的执行轨迹，为九类任务各创建了一项个人 Skill。在 16 个配对评测实例中，任务成功率<strong>从不使用 Skill 时的 43.8% 提升到使用自动生成的 Skill 后的 62.5%</strong>。这项结果表明，从以往经验中提炼的 Skill 有助于改善重复性任务的表现。</p>
+<p>在一项针对内置 Skill 的案例研究中，我们修改了用于电商任务的 Skill。按自动评审模型的评分，质量提高了 6%，成本降低了 32%。</p>
+<h2>结语</h2>
+<p>能自我改进的 Skill 让 Computer 多了一种从工作中学习的方式。Brain 由此可以建立和维护<strong>程序性记忆</strong>，改善 Computer 在复杂工作流程中的表现。Skill 自动改进功能已经提高了 Skill 的使用频率，降低了工具调用失败率，也减少了用户不满。</p>
+<p>个人 Skill 自动改进功能现已向美国所有订阅了 Max 的用户开放。符合条件的用户默认开启这项功能，也可以自行关闭。</p>
+<p>用户可以在 Plugins 选项卡中查看可用的 Skill，辨认哪些由 Brain 编写，并选择启用哪些 Skill。</p>
+<p>接下来，我们会把自动改进功能扩展到更多类型的 Skill，包括用户自己编写的 Skill、项目内共享的 Skill 和组织级 Skill。我们会继续完善改进流程和评测方法，让每次修订都能使操作流程更可靠，任务结果更好。</p>
+<pre style="overflow:auto;white-space:pre;font-size:0.81em"><code># 将执行轨迹解码为结构化消息，
+# 其中包括工具调用、调用参数和返回结果。
+python3 deserialize_trajectory.py \
+  --convo-path session/convo.pb.lz4 \
+  --jsonl -o session.jsonl
+
+# 查看 Agent 加载了哪些 Skill，以及各自的加载次数。
+python3 list_skills_used.py session.jsonl
+
+# 查看某一轮对话的详情，包括工具调用及其结果。
+python3 deserialize_trajectory.py \
+  --convo-path session/convo.pb.lz4 \
+  --turn 3 -o turn-3.md
+
+# 找回压缩上下文之前保存的早期步骤。
+python3 deserialize_trajectory.py \
+  --convo-path session/compactions/001/original_convo.pb.lz4 \
+  --jsonl -o earlier-history.jsonl</code></pre>
+<p class="citation">Perplexity Engineering. <a href="https://www.perplexity.ai/hub/blog/self-improving-skills">Self-improving skills</a>. 2026-11-18.</p>

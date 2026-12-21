@@ -1,14 +1,14 @@
 {
   "slug": "perplexity-self-improving-skills",
-  "title": "纠正一次，Agent 下次能记住吗？Perplexity 的 Skill 更新机制",
+  "title": "能自我改进的 Skill",
   "published_at": "2026-12-21",
   "source_url": "https://ningsiyuan1024.github.io/articles/perplexity-self-improving-skills/",
   "platform": "个人博客",
   "status": "blog_original",
   "cover": "/articles/perplexity-self-improving-skills/assets/cover.png",
-  "source_html_sha256": "629a9761ddd94721abe6c68027f36f53a260feb8dcabe4cc88fe41929025e82c",
-  "body_sha256": "dba026b3748d58b0348dea2f2af039eaa1ca38b1c9c96ab841693d27b5d079e3",
+  "source_html_sha256": "eddcd3d13b26d27a09467e65891c82598f24a6d7feae798bea194807535b6550",
+  "body_sha256": "9e88efe0966763680e8743d88afaa4f4f1bc920394fda8ea389fee05b00c9fc8",
   "text_preserved": true,
   "warnings": [],
-  "asset_count": 5
+  "asset_count": 19
 }
