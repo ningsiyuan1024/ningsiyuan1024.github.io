@@ -119,10 +119,11 @@
       "original_url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents"
     },
     "building-persistent-agents": {
-      "title": "构建 Persistent Agent",
+      "title": "Persistent Agent 如何在中断后恢复任务？",
       "topic": "Agent Runtime",
-      "summary": "一次运行结束后，Agent 如何继续推进目标？从事件触发、记忆和断点恢复，到用运行轨迹检查行为、限定权限。",
+      "summary": "即使审批要等几天，Agent 也不必一直运行。LangChain 的做法是先保存任务进度，等审批结果到达，再从暂停处继续。用户换了设备也能接着处理同一项任务。",
       "related": [
+        "agent-evals-in-production",
         "wechat-2247486746-1",
         "wechat-2247486974-1"
       ],
@@ -145,10 +146,11 @@
       "original_date": "2026-12-15"
     },
     "agent-evals-in-production": {
-      "title": "Agent 评测 95% 通过，为什么用户还在失败？",
+      "title": "Agent 评测得分 95%，为什么上线后还会失败？",
       "topic": "Agent 评测",
-      "summary": "从一次退款失败说起。怎样从线上运行轨迹里找出漏测的错误，判断哪些值得写进测试集，再检查评分器本身是否可靠。",
+      "summary": "Agent 回复“退款已处理”，钱却没退。只检查回复内容，这条用例就能通过。沿着线上运行轨迹核对实际结果，再检查离线测试集、评分器和重复执行的成功率。",
       "related": [
+        "perplexity-self-improving-skills",
         "wechat-2247486974-1",
         "building-persistent-agents"
       ],
@@ -169,9 +171,9 @@
       "original_url": "https://x.com/shannnu_18/status/2132807069547868490"
     },
     "perplexity-intelligence-architecture": {
-      "title": "Perplexity 把 42 个工具减到十几个，Agent 怎么完成更多工作？",
+      "title": "Perplexity 为什么把 Agent 的核心工具从 42 个减到十几个？",
       "topic": "Agent Harness",
-      "summary": "同样查 12 个版本，模型和运行时的交接从 24 次减到 2 次。用一个能复现的例子，看懂 Perplexity 怎样设计工具、上下文和模型介入的时机。",
+      "summary": "Perplexity 让程序组合简单工具，连续执行步骤明确的操作，遇到意外再交给模型判断。在排查 PDF 导出故障的例子里，同样测试 12 个版本，模型与程序之间的交接从 24 次降到 2 次。",
       "original_author": "Perplexity Frontier Research",
       "role": "译介",
       "original_url": "https://www.perplexity.ai/hub/blog/intelligence-architecture",
@@ -182,9 +184,9 @@
       ]
     },
     "perplexity-self-improving-skills": {
-      "title": "能自我改进的 Skill",
+      "title": "Agent 如何从错误中学习？Perplexity 的自我改进型 Skill",
       "topic": "Agent Harness",
-      "summary": "Perplexity Brain 如何从经验中学会反复用到的操作流程，并让这些流程跟上需求的变化。",
+      "summary": "Perplexity Brain 从多次会话中找出反复出现的错误，据此修改 Skill。系统用同一组场景测试新旧两个版本，确认旧问题得到修复、原有功能仍然正常。改动经工程师审核后才会生效。",
       "original_author": "Perplexity Engineering",
       "role": "译",
       "original_url": "https://www.perplexity.ai/hub/blog/self-improving-skills",
