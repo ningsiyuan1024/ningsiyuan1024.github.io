@@ -265,3 +265,52 @@ function reader(){
 }
 if(document.body.classList.contains('index')) archive();
 else reader();
+
+// Only contact X when the visitor explicitly asks to view a post.
+let widgetAPI;
+function getWidgets() {
+  if (!widgetAPI) {
+    widgetAPI=new Promise((resolve,reject)=>{
+      const sdk=document.createElement('script');
+      sdk.src='https://platform.twitter.com/widgets.js';
+      sdk.async=true;
+      sdk.referrerPolicy='no-referrer';
+      sdk.onerror=reject;
+      sdk.onload=()=>window.twttr?.ready(api=>resolve(api.widgets));
+      document.head.appendChild(sdk);
+    }).catch(error=>{ widgetAPI=null; throw error; });
+  }
+  return widgetAPI;
+}
+for (const button of all('[data-post]')) {
+  const panel=document.getElementById(button.getAttribute('aria-controls'));
+  button.onclick=async()=>{
+    const opening=panel.hidden;
+    panel.hidden=!opening;
+    button.setAttribute('aria-expanded',String(opening));
+    button.textContent=opening?'收起原帖':'展开原帖';
+    if (!opening || panel.dataset.ready) return;
+    panel.dataset.ready='pending';
+    const status=one('[role=status]',panel);
+    status.textContent='加载中…';
+    const widget=one('.widget',panel);
+    const render=getWidgets().then(api=>api.createTweet(button.dataset.post,widget,
+      {conversation:'none',dnt:true,lang:'zh-cn',align:'center'}));
+    let timeout;
+    try {
+      const limit=new Promise((_,reject)=>{timeout=setTimeout(reject,12000);});
+      const post=await Promise.race([render,limit]);
+      if (!post) throw new Error('Unavailable');
+      panel.dataset.ready='yes';
+      status.textContent='';
+    } catch {
+      widget.replaceWith(Object.assign(document.createElement('div'),{className:'widget'}));
+      const direct=one('a',button.parentElement).cloneNode(true);
+      direct.textContent='在 X 阅读原帖 ↗';
+      status.replaceChildren(direct);
+      delete panel.dataset.ready;
+    } finally {
+      clearTimeout(timeout);
+    }
+  };
+}

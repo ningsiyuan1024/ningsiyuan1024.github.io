@@ -2,7 +2,7 @@
 from html import escape as esc
 from pathlib import Path
 import json
-from issue_01 import CHAPTERS, SOURCES, WECHAT
+from issue_01 import CHAPTERS, SOURCES, WECHAT, X_ARTICLES
 
 HOME = '/blog/'
 ISSUE = '/blog/web-typography/'
@@ -123,11 +123,21 @@ def issue_body():
         for key, user, post_id, date, name, note, link in SOURCES:
             if key != slug:
                 continue
-            post = ext(f'https://x.com/{user}/status/{post_id}', '@'+user)
+            url = f'https://x.com/{user}/status/{post_id}'
+            post = ext(url, '@'+user)
             more = ext(link, '作者长文') if link else ''
-            summary = esc(note) if note else ext(f'https://x.com/{user}/status/{post_id}', esc(name))
-            credit = post if note else f'<span>@{user}</span>'
-            notes.append(f'''<div class="note"><p>{summary}</p><div>{credit}{more}</div></div>''')
+            if user == 'jakevin':
+                more = '<span>整理自 @Kubai087</span>'
+            control = f'<button class="expand" aria-controls="widget-{post_id}" aria-expanded="false" data-post="{post_id}">展开原帖</button>'
+            panel = f'<div class="embed" id="widget-{post_id}" hidden><div class="widget"></div><span role="status"></span></div>'
+            if post_id in X_ARTICLES:
+                control = ext(f'https://x.com/{user}/article/{post_id}', '阅读全文')
+                panel = ''
+                more = ext(link, '作者博客') if link else ''
+            notes.append(f'''<figure class="citation" id="post-{post_id}">
+ <blockquote cite="{url}">{esc(note)}</blockquote>
+ <figcaption>{post}{more}{control}</figcaption>{panel}
+</figure>''')
         body.append(f'''<section class="chapter" id="{slug}">
  <div class="subhead"><h2><span>0{i}</span>{label}</h2><button class="share" data-share="{slug}" aria-label="复制{label}这一节的链接">{svg("link")}</button></div>
  <div class="example">{html}</div>
@@ -142,7 +152,7 @@ def issue_body():
 
 
 def render_blog(write, posts, base):
-    refs = '\n'.join(f'- {name} · @{user} https://x.com/{user}/status/{key}\n  {note}' for _,user,key,_,name,note,_ in SOURCES)
+    refs = '\n'.join(f'- {name} · @{user} https://x.com/{user}/status/{key}\n  「{note}」' for _,user,key,_,name,note,_ in SOURCES)
     chapters = '\n\n'.join(f'{i}. {title}\n{base}{ISSUE}#{slug}' for i,(slug,title) in enumerate(CHAPTERS,1))
     article_list = '\n'.join(f"- {p['title']} {base}{p['path']}" for p in posts)
     for path in BLOG_PATHS:
@@ -163,10 +173,10 @@ def render_blog(write, posts, base):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" crossorigin href="/assets/journal/noto-serif-sc-700.woff2" as="font" type="font/woff2">
 <link rel="preload" crossorigin href="/assets/journal/bodoni-moda-n.woff2" as="font" type="font/woff2">
-<link rel="stylesheet" href="/assets/journal/blog.css?v=2">
-<link rel="stylesheet" href="/assets/journal/experiments.css?v=2">
+<link rel="stylesheet" href="/assets/journal/blog.css?v=4">
+<link rel="stylesheet" href="/assets/journal/experiments.css?v=4">
 <script type="application/ld+json">{json.dumps(data, ensure_ascii=False)}</script>
-<script defer src="/assets/journal/blog.js?v=2"></script></head>
+<script defer src="/assets/journal/blog.js?v=4"></script></head>
 <body id="top" class="{'detail' if detail else 'index'}">
 {header(detail)}
 <main class="wrapper" id="main">{cover(detail)}{main}</main>
