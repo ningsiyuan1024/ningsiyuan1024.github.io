@@ -4,6 +4,8 @@ from html.parser import HTMLParser
 from urllib.parse import urlsplit, unquote
 from xml.etree import ElementTree as ET
 from projects import PROJECTS
+from journal import BLOG_PATHS, ISSUE
+from issue_01 import SOURCES, CHAPTERS
 import hashlib
 import re
 import json
@@ -21,7 +23,17 @@ def verify():
     base=config['url'].rstrip('/')
     articles=[ROOT/'content'/slug/'article.json' for slug in config['articles']]
     expected={base+'/articles/'+slug+'/' for slug in config['articles']}
-    pages=expected | {base+'/projects/'+slug+'/' for slug in PROJECTS} | {base+'/'}
+    blog_pages = {base+path for path in BLOG_PATHS}
+    issue = (OUT / ISSUE.strip('/') / 'index.html').read_text(encoding='utf-8')
+    assert (OUT / 'assets/journal/cover.png').stat().st_size > 0
+    assert len({entry[2] for entry in SOURCES}) == len(SOURCES)
+    for key, user, post_id, *_ in SOURCES:
+        assert f'https://x.com/{user}/status/{post_id}' in issue
+        assert f'id="{key}"' in issue
+    for key, *_ in CHAPTERS:
+        assert f'href="#{key}"' in issue
+        assert any(source[0] == key for source in SOURCES)
+    pages=expected | {base+'/projects/'+slug+'/' for slug in PROJECTS} | {base+'/'} | blog_pages
     assert {base+'/'+f.parent.relative_to(OUT).as_posix()+'/' for f in (OUT/'articles').rglob('index.html')}==expected
     for url in pages:
         folder=OUT/url[len(base)+1:]
@@ -65,9 +77,9 @@ def verify():
             checked+=1
     rss=ET.parse(OUT/'feed.xml'); sitemap=ET.parse(OUT/'sitemap.xml')
     assert {node.text for node in rss.findall('./channel/item/link')}==expected
-    assert {node.text for node in sitemap.findall('.//{*}loc')}==expected | {base+'/'}
+    assert {node.text for node in sitemap.findall('.//{*}loc')}==expected | {base+'/'} | blog_pages
     assert len(rss.findall('./channel/item'))==len(articles)
-    assert len(sitemap.getroot())==len(articles)+1
+    assert len(sitemap.getroot())==len(articles)+1+len(blog_pages)
     for slug in PROJECTS:
         for ext in ('html', 'txt'):
             assert (OUT/'projects'/slug/f'index.{ext}').is_file()

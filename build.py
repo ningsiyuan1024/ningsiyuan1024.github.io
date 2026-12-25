@@ -9,6 +9,7 @@ import json
 import re
 import shutil
 from projects import PROJECTS, render_projects
+from journal import render_blog, BLOG_PATHS
 
 ROOT = Path(__file__).resolve().parent
 OUT = ROOT / 'dist'
@@ -81,7 +82,7 @@ def shell(title, body, path='/', description=None, article=None):
 <link rel="stylesheet" href="/assets/reading.css">
 <script type="application/ld+json">{structured_json}</script></head>
 <body><a class="skip" href="#main">跳到正文</a><header class="masthead"><a class="brand" href="/">Sylan<span>.</span></a>
-<nav aria-label="主导航"><a href="/#archive-title">文章</a><a href="https://github.com/ningsiyuan1024">GitHub ↗</a><a href="/feed.xml">RSS</a></nav></header>
+<nav aria-label="主导航"><a href="/#archive-title">文章</a><a href="/blog/">Blog</a><a href="https://github.com/ningsiyuan1024">GitHub ↗</a><a href="/feed.xml">RSS</a></nav></header>
 {body}<footer class="footer"><a href="/">Sylan</a><div><a href="https://github.com/ningsiyuan1024">GitHub ↗</a></div><a href="#main" aria-label="回到顶部">↑</a></footer>
 <script src="/assets/app.js" defer></script></body></html>'''
 
@@ -225,6 +226,7 @@ def build():
         write('articles/'+p['slug']+'/index.txt',f"{p['title']}\n\n{credit}\n发表日期：{p['published_at']}\n博客地址：{BASE}{p['path']}\n{text_source}\n\n{text_body}\n")
     topic_options = ''.join(f'<option value="{E(c,quote=True)}">{E(c)}</option>' for c in categories)
     render_projects(write, shell, plain)
+    render_blog(write, posts, BASE)
     body = f'''<main id="main"><section class="intro" id="top"><div><p class="eyebrow">SYLAN NING　 /　 BEIJING</p><h1>Sylan<span>。</span></h1><a class="profile" href="https://github.com/ningsiyuan1024">GitHub ↗</a>　<a class="profile" href="#archive-title">文章 ↓</a></div><img class="portrait" src="/assets/avatar.png" alt="Sylan 的黑猫头像" width="152" height="152"></section><section class="archive" aria-labelledby="archive-title"><div class="archive-head"><h2 id="archive-title">深度文章 <span>{len(posts):02d}</span></h2><div class="archive-tools"><label><span class="sr-only">按主题筛选</span><select id="category"><option value="">全部主题</option>{topic_options}</select></label><label class="search"><span class="sr-only">搜索文章</span><input id="search" type="search" placeholder="搜索文章" autocomplete="off"><span aria-hidden="true">⌕</span></label></div></div><div id="articles">{''.join(cards)}</div><p id="no-results" hidden role="status">没有找到相关文章。</p></section></main>'''
     write('index.html',shell('Sylan 的个人博客',body,description=CONFIG['description']))
     essays = '\n'.join(f"- [{p['title']}]({BASE}{p['path']}) · {p['published_at']} · {p['description']} [文本]({BASE}{p['path']}index.txt)" for p in posts)
@@ -240,6 +242,7 @@ def build():
 
 ## 订阅与目录
 
+- [Blog 与专题]({BASE}/blog/)
 - [RSS]({BASE}/feed.xml)
 - [站点地图]({BASE}/sitemap.xml)
 '''
@@ -249,7 +252,7 @@ def build():
     write('.nojekyll','')
     write('robots.txt',f'User-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n')
     sitemap=ET.Element('urlset',xmlns='http://www.sitemaps.org/schemas/sitemap/0.9')
-    for path in ['/']+[p['path'] for p in posts]:
+    for path in ['/']+[p['path'] for p in posts]+list(BLOG_PATHS):
         ET.SubElement(ET.SubElement(sitemap,'url'),'loc').text=BASE+path
     write('sitemap.xml',ET.tostring(sitemap,encoding='unicode',xml_declaration=True))
     rss=ET.Element('rss',version='2.0'); channel=ET.SubElement(rss,'channel')
