@@ -10,7 +10,6 @@ BLOG_PATHS = (HOME, ISSUE)
 HERE = Path(__file__).resolve().parent
 TITLE = '网页设计与排版'
 LABEL = {slug: title for slug, title, *_ in CHAPTERS}
-GLYPHS = {'face': 'Ag', 'space': 'Aa', 'breaks': '字', 'color': '◐', 'focus': '±', 'motion': '↗'}
 ICONS = {
     'arrow': 'M4 12h16m-7-7 7 7-7 7', 'out': 'M5 19 19 5M5 5h14v14',
     'search': 'M18 10a7.5 7.5 0 1 1-15 0 7.5 7.5 0 0 1 15 0M16 16l5 5',
@@ -59,7 +58,7 @@ def cover(detail):
 </div>
 <div class="plate">
  <div class="specimen" aria-hidden="true">
-  <div class="platehead"><span>Bodoni Moda</span><span>01 / 06</span></div>
+  <div class="platehead"><span>Bodoni Moda</span></div>
   <svg viewBox="0 0 720 455" class="letters" focusable="false">
     <path class="rule" d="M0 86H720M0 182H720M0 364H720M54 0V455M660 0V455"/>
     <text x="47" y="364" id="roman" font-size="382">A</text>
@@ -72,44 +71,34 @@ def cover(detail):
 </div></section>'''
 
 
-def saved_row(source):
-    slug, user, post_id, date, title, note, _ = source
-    url = f'https://x.com/{user}/status/{post_id}'
-    return f'''<article class="entry" data-kind="saved" data-topic="{LABEL[slug]}">
- <a class="entrybody" href="{ISSUE}#{slug}">
-  <span class="tile tile-{slug}" aria-hidden="true">{GLYPHS[slug]}</span>
-  <div><p class="by"><b>收藏</b> @{user} <i>·</i> {LABEL[slug]}</p><h3>{esc(title)}</h3><p class="excerpt">{esc(note)}</p></div>
- </a><div class="end"><time datetime="{date}">{date.replace('-', '.')}</time>{ext(url,'原帖')}</div>
-</article>'''
-
-
-def post_row(title, path, topic, summary, by, date=''):
+def entry(title, path, topic, author, date='', source=''):
     stamp = f'<time datetime="{date}">{date.replace("-", ".")}</time>' if date else ''
     outside = path.startswith('https://')
     target = ' target="_blank" rel="noopener noreferrer"' if outside else ''
-    return f'''<article class="entry" data-kind="posts" data-topic="{esc(topic)}">
- <a class="entrybody" href="{esc(path)}"{target}>
-  <span class="tile written" aria-hidden="true">S{mark()}</span>
-  <div><p class="by"><b>{esc(by)}</b> {esc(topic)}</p><h3>{esc(title)}</h3><p class="excerpt">{esc(summary)}</p></div>
- </a><div class="end">{stamp}<a href="{esc(path)}"{target} aria-label="阅读{esc(title)}">{"公众号" if outside else "阅读"} {svg('out' if outside else 'arrow')}</a></div>
-</article>'''
+    if source:
+        tail = ext(source, '原帖')
+    else:
+        tail = f'<span class="trail">{"公众号" if outside else ""}{svg("out" if outside else "arrow")}</span>'
+    return f'''<article class="entry" data-kind="{'saved' if source else 'posts'}" data-topic="{esc(topic)}">
+ <a class="entrybody" href="{esc(path)}"{target}><h3>{esc(title)}</h3><span class="by">{esc(author)}</span>{stamp}</a>
+ {tail}</article>'''
 
 
 def archive(posts):
-    articles = [post_row(t, 'https://mp.weixin.qq.com/s/'+key, kind, desc, 'Sylan') for t, key, kind, desc in WECHAT]
+    articles = [entry(t, 'https://mp.weixin.qq.com/s/'+key, kind, 'Sylan') for t, key, kind in WECHAT]
     for p in posts:
         by = 'Sylan'
         if p.get('role'):
             by = (p.get('original_author', '')+' · ' if p.get('original_author') else '')+'Sylan '+p['role']
-        articles.append(post_row(p['title'], p['path'], p['categories'][0], p['description'], by, p['published_at'][:10]))
+        articles.append(entry(p['title'], p['path'], p['categories'][0], by, p['published_at'][:10]))
     rows = []
-    for i, source in enumerate(SOURCES):
-        rows.append(saved_row(source))
+    for i, (slug, user, post_id, date, title, _, _) in enumerate(SOURCES):
+        rows.append(entry(title, ISSUE+'#'+slug, LABEL[slug], '@'+user, date, f'https://x.com/{user}/status/{post_id}'))
         if i in (0, 3):
             rows.append(articles.pop(0))
     rows.extend(articles)
     chapters = ''.join(f'<a href="{ISSUE}#{slug}"><span>0{i}</span><strong>{esc(title)}</strong>{svg("arrow")}</a>'
-                       for i, (slug, _, title, _) in enumerate(CHAPTERS, 1))
+                       for i, (slug, title) in enumerate(CHAPTERS, 1))
     return f'''<div id="searchbox" hidden><label>{svg('search')}<input type="search" id="query" placeholder="搜索文章、作者和专题" aria-label="搜索文章、作者和专题" autocomplete="off"></label>
  <button id="cancel">取消</button></div>
  <section class="archive" id="journal"><div class="bar"><h2 id="viewname">文章与收藏</h2><small id="count" aria-live="polite"></small>
@@ -124,21 +113,22 @@ def issue_body():
     experiments = (HERE/'experiments.html').read_text(encoding='utf-8').strip().split('<!-- next -->')
     assert len(experiments) == len(CHAPTERS)
     nav, body = [], []
-    for i, ((slug, label, title, intro), html) in enumerate(zip(CHAPTERS, experiments), 1):
-        nav.append(f'<a href="#{slug}"><span>0{i}</span> {label}</a>')
+    short = {"space": "字距", "breaks": "断行", "focus": "筛选", "motion": "转场"}
+    for i, ((slug, label), html) in enumerate(zip(CHAPTERS, experiments), 1):
+        nav.append(f'<a href="#{slug}"><span>0{i}</span> {short.get(slug, label)}</a>')
         notes = []
         for key, user, post_id, date, name, note, link in SOURCES:
             if key != slug:
                 continue
             post = ext(f'https://x.com/{user}/status/{post_id}', '@'+user)
             more = ext(link, '作者长文') if link else ''
-            notes.append(f'''<div class="note"><div>{post}<time datetime="{date}">{date.replace('-', '.')}</time>{more}</div>
-<h4>{esc(name)}</h4><p>{esc(note)}</p></div>''')
+            summary = esc(note) if note else ext(f'https://x.com/{user}/status/{post_id}', esc(name))
+            credit = post if note else f'<span>@{user}</span>'
+            notes.append(f'''<div class="note"><p>{summary}</p><div>{credit}{more}</div></div>''')
         body.append(f'''<section class="chapter" id="{slug}">
- <div class="subhead">0{i}　{label}<button class="share" data-share="{slug}" aria-label="复制{label}这一节的链接">{svg("link")}</button></div>
- <h2>{esc(title)}</h2><p class="intro">{esc(intro)}</p>
+ <div class="subhead"><h2><span>0{i}</span>{label}</h2><button class="share" data-share="{slug}" aria-label="复制{label}这一节的链接">{svg("link")}</button></div>
  <div class="example">{html}</div>
- <h3 class="margin-title">原帖与导读</h3>{''.join(notes)}
+ <div class="notes">{''.join(notes)}</div>
  </section>''')
     return f'''<div class="reader">
  <aside><nav aria-label="专题目录">{''.join(nav)}</nav><a class="back" href="{HOME}#saved">全部收藏 {svg("arrow")}</a></aside>
@@ -150,7 +140,7 @@ def issue_body():
 
 def render_blog(write, posts, base):
     refs = '\n'.join(f'- {name} · @{user} https://x.com/{user}/status/{key}\n  {note}' for _,user,key,_,name,note,_ in SOURCES)
-    chapters = '\n\n'.join(f'{i}. {title}\n{intro}\n{base}{ISSUE}#{slug}' for i,(slug,_,title,intro) in enumerate(CHAPTERS,1))
+    chapters = '\n\n'.join(f'{i}. {title}\n{base}{ISSUE}#{slug}' for i,(slug,title) in enumerate(CHAPTERS,1))
     article_list = '\n'.join(f"- {p['title']} {base}{p['path']}" for p in posts)
     for path in BLOG_PATHS:
         detail = path == ISSUE
@@ -170,10 +160,10 @@ def render_blog(write, posts, base):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" crossorigin href="/assets/journal/noto-serif-sc-700.woff2" as="font" type="font/woff2">
 <link rel="preload" crossorigin href="/assets/journal/bodoni-moda-n.woff2" as="font" type="font/woff2">
-<link rel="stylesheet" href="/assets/journal/blog.css">
-<link rel="stylesheet" href="/assets/journal/experiments.css">
+<link rel="stylesheet" href="/assets/journal/blog.css?v=2">
+<link rel="stylesheet" href="/assets/journal/experiments.css?v=2">
 <script type="application/ld+json">{json.dumps(data, ensure_ascii=False)}</script>
-<script defer src="/assets/journal/blog.js"></script></head>
+<script defer src="/assets/journal/blog.js?v=2"></script></head>
 <body id="top" class="{'detail' if detail else 'index'}">
 {header(detail)}
 <main class="wrapper" id="main">{cover(detail)}{main}</main>

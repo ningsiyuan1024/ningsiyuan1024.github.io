@@ -6,7 +6,7 @@
   <div class="switch" role="group" aria-label="字体">
     <button data-face="serif" aria-pressed="true">衬线</button><button data-face="sans">无衬线</button><button data-face="italic">意大利斜体</button>
   </div>
-  <label>试排文字<input id="trytype" value="Page" maxlength="12" autocomplete="off" spellcheck="false"></label>
+  <label><input aria-label="试排文字" placeholder="输入文字" id="trytype" value="Page" maxlength="12" autocomplete="off" spellcheck="false"></label>
 </div>
 <!-- next -->
 <div class="art lines" lang="en">
@@ -37,9 +37,9 @@
 <p class="tip">点色块复制色号。</p>
 <!-- next -->
 <div class="art density">
- <div class="minihead">文章目录<button id="more" aria-expanded="true" aria-controls="tools">收起筛选 ↑</button></div>
- <div id="tools"><label>年份<select id="year"><option value="">全部年份</option><option>2026</option><option>2025</option></select></label>
- <label>主题<select id="subject"><option value="">全部主题</option><option>设计</option><option>摄影</option></select></label>
+ <div class="minihead">示例目录<button id="more" aria-expanded="true" aria-controls="tools">收起筛选 ↑</button></div>
+ <div id="tools"><label><select id="year" aria-label="年份"><option value="">全部年份</option><option>2026</option><option>2025</option></select></label>
+ <label><select id="subject" aria-label="主题"><option value="">全部主题</option><option>设计</option><option>摄影</option></select></label>
  <button id="clear">重置</button></div>
  <div id="examplelist">
   <div data-subject="设计" data-year="2026">字间的留白 <time>2026</time></div>
@@ -48,7 +48,6 @@
   <div data-subject="摄影" data-year="2025">窗边的人像光 <time>2025</time></div>
  </div>
 </div>
-<p class="tip">示例目录。收起筛选后，已选条件仍然生效。</p>
 <!-- next -->
 <div class="art panels">
  <button aria-label="放大第一张封面"><span class="print red">Aa</span></button>
@@ -59,6 +58,5 @@
  <div class="switch" role="group" aria-label="封面过渡方式">
   <button data-anim="jump">直接切换</button><button data-anim="zoom" aria-pressed="true">连续缩放</button>
  </div>
- <span id="motionhint">点击封面放大，再点一次收起。</span>
 </div>
 <dialog id="lightbox" aria-label="封面放大预览"><button aria-label="收起封面"></button></dialog>

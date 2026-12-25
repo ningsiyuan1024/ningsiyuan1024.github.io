@@ -76,7 +76,7 @@ function archive() {
     one('#count').textContent = count + (view==='issues' ? ' 节' : ' 篇');
     one('#empty').hidden = count!==0;
     one('#viewname').textContent = q.value.trim() ? '搜索结果' : sections[view];
-    if (view==='issues' && !search.hidden) one('#lead').hidden = true;
+    one('#viewname').hidden = !q.value.trim() && (view==='posts' || view==='saved');
     q.placeholder = view==='issues' ? '搜索专题章节' : '搜索标题、主题或作者';
   }
   function searchMode(on) {
@@ -198,8 +198,8 @@ function density(){
                  (subject.value && subject.value!==row.dataset.subject);
     }
     more.setAttribute('aria-expanded',String(!tools.hidden));
-    const count=[year,subject].filter(x=>x.value).length;
-    more.textContent=tools.hidden ? '筛选'+(count?' ('+count+')':'')+' ↓' : '收起筛选 ↑';
+    const active=[year.value, subject.value].filter(Boolean).join(' · ');
+    more.textContent=tools.hidden ? (active || '筛选')+' ↓' : '收起筛选 ↑';
   }
   more.onclick=()=>{tools.hidden=!tools.hidden; filter();};
   year.onchange=subject.onchange=filter;
@@ -212,7 +212,6 @@ function motion(){
   updateGroup('anim',value=>{mode=value;});
   if (reduced.matches) {
     one('[data-anim=jump]').click();
-    one('#motionhint').textContent='系统已开启减少动态效果。可手动选择连续缩放。';
   }
   function transition(reverse){
     if(anim) anim.cancel();
