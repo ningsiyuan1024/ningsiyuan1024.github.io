@@ -72,6 +72,9 @@ def cover(detail):
 
 
 def entry(title, path, topic, author, date='', source=''):
+    headline = esc(title)
+    for phrase in ('保留', '技能地图', '6 组配色', 'Vibe Coder', 'AI Infra', 'Agent 评测', 'AI 界面', '网页设计', '初学者', '自我改进'):
+        headline = headline.replace(phrase, f'<span style="white-space:nowrap">{phrase}</span>')
     stamp = f'<time datetime="{date}">{date.replace("-", ".")}</time>' if date else ''
     outside = path.startswith('https://')
     target = ' target="_blank" rel="noopener noreferrer"' if outside else ''
@@ -80,7 +83,7 @@ def entry(title, path, topic, author, date='', source=''):
     else:
         tail = f'<span class="trail">{"公众号" if outside else ""}{svg("out" if outside else "arrow")}</span>'
     return f'''<article class="entry" data-kind="{'saved' if source else 'posts'}" data-topic="{esc(topic)}">
- <a class="entrybody" href="{esc(path)}"{target}><h3>{esc(title)}</h3><span class="by">{esc(author)}</span>{stamp}</a>
+ <a class="entrybody" href="{esc(path)}"{target}><h3>{headline}</h3><span class="by">{esc(author)}</span>{stamp}</a>
  {tail}</article>'''
 
 
