@@ -4,6 +4,12 @@
   "description": "Sylan 的 Agent 工程研究与项目实践，涵盖 Pi 执行循环、上下文管理、浏览器自动化与代码评审。",
   "language": "zh-CN",
   "articles": {
+    "marketing-engineer": {
+      "topic": "Marketing Engineering",
+      "summary": "一家替水管工接电话的虚构公司，用同一个创意编号串起广告、落地页和取消订阅记录。沿着这个案例，看营销智能体如何共享数据，以及哪些决定留给人。",
+      "original_author": "Greg Isenberg",
+      "role": "译介"
+    },
     "pstack-map": {
       "topic": "Agentic Engineering",
       "summary": "Lauren Tan（poteto）的 pstack 工作流地图，按开发阶段整理技能、通用工具和工程原则。"
